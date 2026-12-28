@@ -2,6 +2,11 @@ import { ContagionRisk, DiseaseEvaluationResult, evaluateAnimalHealth } from './
 
 export type AnimalStatus = 'Healthy' | 'At Risk' | 'Isolated';
 
+export type VisitStatus =
+  | 'Pending Review'
+  | 'Visit Scheduled'
+  | 'Confirmed & Treated';
+
 export interface FarmProfile {
   name: string;
   village: string;
@@ -30,6 +35,12 @@ export interface HealthScan {
   imagePath: string;
   createdAt: string;
   result: DiseaseEvaluationResult;
+  assignedVet: string;
+  visitStatus: VisitStatus;
+  doctorNotes?: string;
+  prescribedMedicine?: string;
+  visitTime?: string;
+  confirmedDisease?: string;
 }
 
 export interface TreatmentTask {
@@ -43,6 +54,20 @@ export interface TreatmentTask {
   priority: ContagionRisk;
   isCompleted: boolean;
   notes?: string;
+  prescribedMedicine?: string;
+  visitTime?: string;
+}
+
+export interface RegionalAlert {
+  id: string;
+  title: string;
+  disease: string;
+  radiusKm: number;
+  severity: ContagionRisk;
+  affectedVillages: string;
+  advisory: string;
+  issuedBy: string;
+  issuedAt: string;
 }
 
 interface MockDatabase {
@@ -50,6 +75,7 @@ interface MockDatabase {
   animals: Animal[];
   scans: HealthScan[];
   treatments: TreatmentTask[];
+  regionalAlerts: RegionalAlert[];
 }
 
 const globalForStore = globalThis as unknown as {
@@ -172,6 +198,11 @@ function createInitialDatabase(): MockDatabase {
         imagePath: '/images/scans/scan-104.jpg',
         createdAt: hoursAgo(1),
         result: scan104Result,
+        assignedVet: 'Dr. S. Kulkarni',
+        visitStatus: 'Pending Review',
+        doctorNotes: '',
+        prescribedMedicine: '',
+        visitTime: 'Today, 4:30 PM',
       },
       {
         id: 'scan-112-init',
@@ -182,6 +213,11 @@ function createInitialDatabase(): MockDatabase {
         imagePath: '/images/scans/scan-112.jpg',
         createdAt: hoursAgo(2),
         result: scan112Result,
+        assignedVet: 'Dr. S. Kulkarni',
+        visitStatus: 'Visit Scheduled',
+        doctorNotes: 'Monitor respiratory rate and isolate if fever crosses 103.5°F.',
+        prescribedMedicine: 'Enrofloxacin 10% (15 ml IM) + Meloxicam (10 ml IM)',
+        visitTime: 'Today, 5:15 PM',
       },
       {
         id: 'scan-108-init',
@@ -192,6 +228,12 @@ function createInitialDatabase(): MockDatabase {
         imagePath: '/images/scans/scan-108.jpg',
         createdAt: hoursAgo(6),
         result: scan108Result,
+        assignedVet: 'Dr. S. Kulkarni',
+        visitStatus: 'Confirmed & Treated',
+        confirmedDisease: 'Foot-and-Mouth Disease (FMD)',
+        doctorNotes: 'Confirmed FMD lesions on tongue and interdigital space. Strict quarantine enforced.',
+        prescribedMedicine: 'KMnO4 oral wash + Flunixin Meglumine 10 ml IM + Boroglycerine paste',
+        visitTime: 'Completed Today, 10:30 AM',
       },
     ],
     treatments: [
@@ -206,6 +248,7 @@ function createInitialDatabase(): MockDatabase {
         priority: 'HIGH',
         isCompleted: false,
         notes: 'Verify skin nodule progression and apply vector repellent.',
+        visitTime: 'Today, 4:30 PM',
       },
       {
         id: 'trt-108-1',
@@ -218,6 +261,8 @@ function createInitialDatabase(): MockDatabase {
         priority: 'HIGH',
         isCompleted: false,
         notes: 'Maintain footbath concentration at Isolation Shed entry.',
+        prescribedMedicine: 'KMnO4 oral wash + Boroglycerine paste',
+        visitTime: 'Completed Today, 10:30 AM',
       },
       {
         id: 'trt-112-1',
@@ -230,6 +275,8 @@ function createInitialDatabase(): MockDatabase {
         priority: 'MEDIUM',
         isCompleted: false,
         notes: 'Check lung sounds and nasal discharge severity.',
+        prescribedMedicine: 'Enrofloxacin 10% (15 ml IM)',
+        visitTime: 'Today, 5:15 PM',
       },
       {
         id: 'trt-101-1',
@@ -242,6 +289,32 @@ function createInitialDatabase(): MockDatabase {
         priority: 'LOW',
         isCompleted: true,
         notes: 'Completed preventive booster for Stall A-1.',
+      },
+    ],
+    regionalAlerts: [
+      {
+        id: 'alert-lsd-kengeri',
+        title: 'Lumpy Skin Disease Cluster — 5 km Perimeter',
+        disease: 'Lumpy Skin Disease (LSD)',
+        radiusKm: 5,
+        severity: 'HIGH',
+        affectedVillages: 'Kengeri Rural, Kommaghatta, Ramasandra',
+        advisory:
+          'Screen all isolation sheds with insect-proof netting, apply deltamethrin spray, and halt cattle movement between farms for 14 days.',
+        issuedBy: 'Dr. S. Kulkarni (Govt. Vet Officer)',
+        issuedAt: hoursAgo(4),
+      },
+      {
+        id: 'alert-fmd-watch',
+        title: 'FMD Biosecurity Footbath Advisory',
+        disease: 'Foot-and-Mouth Disease (FMD)',
+        radiusKm: 8,
+        severity: 'MEDIUM',
+        affectedVillages: 'Kengeri Hobli, Tavarekere Road',
+        advisory:
+          'Maintain 4% sodium carbonate footbaths at dairy entrances and restrict shared milk-can transport.',
+        issuedBy: 'Dr. S. Kulkarni (Govt. Vet Officer)',
+        issuedAt: hoursAgo(18),
       },
     ],
   };

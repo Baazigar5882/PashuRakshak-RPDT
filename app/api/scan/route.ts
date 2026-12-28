@@ -59,6 +59,8 @@ export async function POST(request: NextRequest) {
       imagePath: body.imagePath?.trim() || `/images/scans/scan-${cleanTag}.jpg`,
       createdAt,
       result,
+      assignedVet: 'Dr. S. Kulkarni',
+      visitStatus: 'Pending Review',
     };
 
     store.scans.unshift(savedScan);
