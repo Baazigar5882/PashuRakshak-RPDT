@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import DoctorShell from '@/components/DoctorShell';
 import { useLanguage } from '@/components/LanguageContext';
+import { useToast } from '@/components/ToastContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { RegionalAlert } from '@/lib/mockStore';
 
 export default function DoctorAlertsPage() {
   const { t } = useLanguage();
+  const { showToast } = useToast();
   const [alerts, setAlerts] = useState<RegionalAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,9 +67,9 @@ export default function DoctorAlertsPage() {
         }),
       });
       if (!res.ok) throw new Error('Failed to broadcast advisory.');
-      setBanner(
-        `✓ ${title.trim()} (${radiusKm} km)`
-      );
+      const msg = `✓ ${title.trim()} (${radiusKm} km)`;
+      setBanner(msg);
+      showToast(`Advisory broadcast (${radiusKm} km)`);
       setTitle('');
       setAdvisory('');
       await loadAlerts();
@@ -83,11 +85,11 @@ export default function DoctorAlertsPage() {
   return (
     <DoctorShell>
       <div className="space-y-6">
-        <div className="border-b border-[#D6D3D1] pb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+        <div className="border-b border-[var(--border-subtle)] pb-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             {t.nav.vetCommand}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-0.5">
             {t.doctor.alertsTitle}
           </h1>
         </div>
@@ -95,14 +97,14 @@ export default function DoctorAlertsPage() {
         {banner && (
           <div
             role="status"
-            className="rounded-md border border-[#166534] bg-emerald-50 px-4 py-3 text-xs font-semibold text-[#166534]"
+            className="rounded-md border border-[var(--accent)] bg-[var(--status-ok-bg)] px-4 py-3 text-xs font-semibold text-[var(--status-ok-text)]"
           >
             {banner}
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 border border-[#991B1B] rounded-md p-3 text-xs text-[#991B1B]">
+          <div className="bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] rounded-md p-3 text-xs text-[var(--status-danger-text)]">
             {error}
           </div>
         )}
@@ -111,19 +113,19 @@ export default function DoctorAlertsPage() {
           {/* Left: Broadcast New Preventive Advisory */}
           <form
             onSubmit={handleBroadcast}
-            className="lg:col-span-1 bg-white border border-[#D6D3D1] rounded-md p-4 space-y-3.5 h-fit"
+            className="lg:col-span-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 space-y-3.5 h-fit"
           >
-            <div className="border-b border-[#D6D3D1] pb-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+            <div className="border-b border-[var(--border-subtle)] pb-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t.nav.outbreakAlerts}
               </p>
-              <h2 className="text-sm font-bold text-[#1C1917] mt-0.5">
+              <h2 className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
                 {t.doctor.issueAlertBtn}
               </h2>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                 Alert Headline *
               </label>
               <input
@@ -132,19 +134,19 @@ export default function DoctorAlertsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Ring Vaccination Camp — Stall A/B"
-                className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-2 text-xs text-[#1C1917]"
+                className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                   Disease
                 </label>
                 <select
                   value={disease}
                   onChange={(e) => setDisease(e.target.value)}
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2 py-2 text-xs text-[#1C1917]"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-2 text-xs text-[var(--text-primary)]"
                 >
                   <option value="Lumpy Skin Disease (LSD)">LSD</option>
                   <option value="Foot-and-Mouth Disease (FMD)">FMD</option>
@@ -153,7 +155,7 @@ export default function DoctorAlertsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                   Severity
                 </label>
                 <select
@@ -161,7 +163,7 @@ export default function DoctorAlertsPage() {
                   onChange={(e) =>
                     setSeverity(e.target.value as ContagionRisk)
                   }
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2 py-2 text-xs text-[#1C1917]"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-2 text-xs text-[var(--text-primary)]"
                 >
                   <option value="HIGH">{t.common.riskHigh}</option>
                   <option value="MEDIUM">{t.common.riskMedium}</option>
@@ -172,7 +174,7 @@ export default function DoctorAlertsPage() {
 
             <div className="grid grid-cols-3 gap-2.5">
               <div className="col-span-1">
-                <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                   Radius (km)
                 </label>
                 <input
@@ -183,24 +185,24 @@ export default function DoctorAlertsPage() {
                   onChange={(e) =>
                     setRadiusKm(parseInt(e.target.value, 10) || 5)
                   }
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-2 text-xs tabular-nums"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs tabular-nums"
                 />
               </div>
               <div className="col-span-2">
-                <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                   Villages
                 </label>
                 <input
                   type="text"
                   value={affectedVillages}
                   onChange={(e) => setAffectedVillages(e.target.value)}
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-2 text-xs"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                 Advisory Message *
               </label>
               <textarea
@@ -209,14 +211,14 @@ export default function DoctorAlertsPage() {
                 value={advisory}
                 onChange={(e) => setAdvisory(e.target.value)}
                 placeholder="Instructions for farmers..."
-                className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-2 text-xs text-[#1C1917]"
+                className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-xs py-2.5 px-4 transition-colors cursor-pointer"
+              className="w-full rounded-md bg-[var(--accent)] hover:opacity-90 disabled:opacity-60 text-[var(--accent-text)] font-bold text-xs py-2.5 px-4 transition-colors cursor-pointer"
             >
               {submitting ? t.common.loading : t.doctor.broadcastAdvisoryBtn}
             </button>
@@ -225,16 +227,16 @@ export default function DoctorAlertsPage() {
           {/* Right: Active Regional Advisories */}
           <section className="lg:col-span-2 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t.nav.outbreakAlerts}
               </h2>
-              <span className="text-xs font-semibold text-stone-600 tabular-nums">
+              <span className="text-xs font-semibold text-[var(--text-muted)] tabular-nums">
                 {alerts.length} {t.dashboard.active}
               </span>
             </div>
 
             {loading ? (
-              <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 text-xs text-[var(--text-muted)]">
                 {t.common.loading}
               </div>
             ) : (
@@ -242,20 +244,20 @@ export default function DoctorAlertsPage() {
                 {alerts.map((alert) => (
                   <article
                     key={alert.id}
-                    className={`bg-white border border-[#D6D3D1] border-l-4 ${
+                    className={`bg-[var(--bg-surface)] border border-[var(--border-subtle)] border-l-4 ${
                       alert.severity === 'HIGH'
-                        ? 'border-l-[#991B1B]'
+                        ? 'border-l-[var(--status-danger-border)]'
                         : alert.severity === 'MEDIUM'
-                        ? 'border-l-[#B45309]'
+                        ? 'border-l-[var(--status-warn-border)]'
                         : 'border-l-[#166534]'
                     } rounded-md p-4 space-y-2`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-bold text-[#1C1917]">
+                        <h3 className="text-sm font-bold text-[var(--text-primary)]">
                           {alert.title}
                         </h3>
-                        <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5 tabular-nums">
                           {alert.disease} • {alert.radiusKm} km •{' '}
                           {alert.affectedVillages}
                         </p>
@@ -263,21 +265,21 @@ export default function DoctorAlertsPage() {
                       <span
                         className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-bold ${
                           alert.severity === 'HIGH'
-                            ? 'bg-red-50 text-[#991B1B] border-red-300'
+                            ? 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]'
                             : alert.severity === 'MEDIUM'
-                            ? 'bg-amber-50 text-[#B45309] border-amber-300'
-                            : 'bg-emerald-50 text-[#166534] border-emerald-300'
+                            ? 'bg-[var(--status-warn-bg)] text-[var(--status-warn-text)] border-[var(--status-warn-border)]'
+                            : 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] border-[var(--status-ok-border)]'
                         }`}
                       >
                         {alert.severity}
                       </span>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-[#1C1917]">
+                    <p className="text-xs leading-relaxed text-[var(--text-primary)]">
                       {alert.advisory}
                     </p>
 
-                    <p className="text-[11px] text-stone-500 tabular-nums pt-1 border-t border-[#D6D3D1]">
+                    <p className="text-[11px] text-[var(--text-muted)] tabular-nums pt-1 border-t border-[var(--border-subtle)]">
                       {alert.issuedBy} •{' '}
                       {new Date(alert.issuedAt).toLocaleString('en-IN')}
                     </p>

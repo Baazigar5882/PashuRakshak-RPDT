@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import DoctorShell from '@/components/DoctorShell';
 import SafeImage from '@/components/SafeImage';
 import { useLanguage } from '@/components/LanguageContext';
+import { useToast } from '@/components/ToastContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { Animal, AnimalStatus, HealthScan, VisitStatus } from '@/lib/mockStore';
 
@@ -32,17 +33,18 @@ const DIAGNOSIS_OPTIONS = [
 function getRiskBadge(risk: ContagionRisk): string {
   switch (risk) {
     case 'HIGH':
-      return 'bg-red-50 text-[#991B1B] border-[#991B1B]';
+      return 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]';
     case 'MEDIUM':
-      return 'bg-amber-50 text-[#B45309] border-[#B45309]';
+      return 'bg-[var(--status-warn-bg)] text-[var(--status-warn-text)] border-[var(--status-warn-border)]';
     case 'LOW':
-      return 'bg-emerald-50 text-[#166534] border-[#166534]';
+      return 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] border-[var(--accent)]';
   }
 }
 
 export default function DoctorCaseReviewPage() {
   const params = useParams<{ id: string }>();
   const { t } = useLanguage();
+  const { showToast } = useToast();
   const caseId = params?.id ?? '';
 
   const [data, setData] = useState<CaseDetailResponse | null>(null);
@@ -153,9 +155,9 @@ export default function DoctorCaseReviewPage() {
       setData((prev) =>
         prev ? { ...prev, caseItem: json.caseItem! } : prev
       );
-      setConfirmationBanner(
-        `✓ ${confirmedDisease} → ${json.caseItem.farmName} (/vet & /herd updated)`
-      );
+      const msg = `✓ ${confirmedDisease} → ${json.caseItem.farmName} (/vet & /herd updated)`;
+      setConfirmationBanner(msg);
+      showToast(`Diagnosis pushed to ${json.caseItem.farmName}`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to save doctor review.'
@@ -168,7 +170,7 @@ export default function DoctorCaseReviewPage() {
   if (loading) {
     return (
       <DoctorShell>
-        <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-600">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 text-xs text-[var(--text-muted)]">
           {t.common.loading}
         </div>
       </DoctorShell>
@@ -178,11 +180,11 @@ export default function DoctorCaseReviewPage() {
   if (error && !data) {
     return (
       <DoctorShell>
-        <div className="bg-white border border-[#991B1B] rounded-md p-4 space-y-3">
-          <p className="text-sm font-bold text-[#991B1B]">{error}</p>
+        <div className="bg-[var(--bg-surface)] border border-[var(--status-danger-border)] rounded-md p-4 space-y-3">
+          <p className="text-sm font-bold text-[var(--status-danger-text)]">{error}</p>
           <Link
             href="/doctor/dashboard"
-            className="inline-block rounded-md bg-[#166534] text-white text-xs font-semibold px-3 py-2"
+            className="inline-block rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-xs font-semibold px-3 py-2"
           >
             {t.common.back}
           </Link>
@@ -208,37 +210,37 @@ export default function DoctorCaseReviewPage() {
       <div className="space-y-5">
         {/* Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-stone-500">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
             <Link
               href="/doctor/dashboard"
-              className="hover:text-[#1C1917] font-medium"
+              className="hover:text-[var(--text-primary)] font-medium"
             >
               {t.nav.caseQueue}
             </Link>
             <span>/</span>
-            <span className="text-[#1C1917] font-semibold">
+            <span className="text-[var(--text-primary)] font-semibold">
               #{caseItem.tagNumber}
             </span>
           </div>
           <Link
             href="/doctor/dashboard"
-            className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-3 py-1 text-xs font-semibold text-[#1C1917]"
+            className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]"
           >
             ← {t.common.back}
           </Link>
         </div>
 
         {/* Case Header Banner */}
-        <section className="bg-[#EAE8E1] border border-[#D6D3D1] rounded-md px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <section className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-md px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--status-ok-text)]">
               {t.doctor.caseReviewBanner}
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5 tabular-nums">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-0.5 tabular-nums">
               Tag #{caseItem.tagNumber} • {animal?.name ?? 'Animal'} (
               {animal?.breed ?? 'Cattle'})
             </h1>
-            <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5 tabular-nums">
               {caseItem.farmName} ({caseItem.village}) •{' '}
               {animal?.stall ?? 'Shed'}
             </p>
@@ -255,14 +257,14 @@ export default function DoctorCaseReviewPage() {
         {confirmationBanner && (
           <div
             role="status"
-            className="bg-emerald-50 border border-[#166534] rounded-md px-4 py-3 text-xs font-semibold text-[#166534]"
+            className="bg-[var(--status-ok-bg)] border border-[var(--accent)] rounded-md px-4 py-3 text-xs font-semibold text-[var(--status-ok-text)]"
           >
             {confirmationBanner}
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 border border-[#991B1B] rounded-md p-3 text-xs font-medium text-[#991B1B]">
+          <div className="bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] rounded-md p-3 text-xs font-medium text-[var(--status-danger-text)]">
             {error}
           </div>
         )}
@@ -270,8 +272,8 @@ export default function DoctorCaseReviewPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column: Full Farmer-Submitted Report */}
           <div className="space-y-4">
-            <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-4">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+            <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 space-y-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t.doctor.farmerReportTitle}
               </h2>
 
@@ -304,36 +306,36 @@ export default function DoctorCaseReviewPage() {
               </div>
 
               {/* Collar Vitals with Normal-Baseline Comparison Bar */}
-              <div className="pt-3 border-t border-[#D6D3D1] space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   {t.diagnosis.telemetryGauges}
                 </p>
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">
+                    <span className="text-[var(--text-muted)]">
                       {t.scan.bodyTemp} (101.5°F)
                     </span>
                     <span
                       className={`font-bold ${
                         caseItem.tempF >= 103.5
-                          ? 'text-[#991B1B]'
+                          ? 'text-[var(--status-danger-text)]'
                           : caseItem.tempF >= 102.5
-                          ? 'text-[#B45309]'
-                          : 'text-[#166534]'
+                          ? 'text-[var(--status-warn-text)]'
+                          : 'text-[var(--status-ok-text)]'
                       }`}
                     >
                       {caseItem.tempF.toFixed(1)}°F
                     </span>
                   </div>
-                  <div className="relative w-full h-2.5 bg-[#F4F4F0] rounded-sm border border-[#D6D3D1]">
+                  <div className="relative w-full h-2.5 bg-[var(--bg-canvas)] rounded-sm border border-[var(--border-subtle)]">
                     <div
-                      className={`h-full rounded-sm ${
+                      className={`h-full rounded-sm motion-safe:transition-all motion-safe:duration-500 ease-out ${
                         caseItem.tempF >= 103.5
-                          ? 'bg-[#991B1B]'
+                          ? 'bg-[var(--status-danger-text)]'
                           : caseItem.tempF >= 102.5
-                          ? 'bg-[#B45309]'
-                          : 'bg-[#166534]'
+                          ? 'bg-[var(--status-warn-text)]'
+                          : 'bg-[var(--accent)]'
                       }`}
                       style={{ width: `${tempPct}%` }}
                     />
@@ -347,17 +349,17 @@ export default function DoctorCaseReviewPage() {
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">{t.scan.activityDrop}</span>
-                    <span className="font-bold text-[#1C1917]">
+                    <span className="text-[var(--text-muted)]">{t.scan.activityDrop}</span>
+                    <span className="font-bold text-[var(--text-primary)]">
                       -{caseItem.activityDropPct}%
                     </span>
                   </div>
-                  <div className="w-full h-2.5 bg-[#F4F4F0] rounded-sm border border-[#D6D3D1] overflow-hidden">
+                  <div className="w-full h-2.5 bg-[var(--bg-canvas)] rounded-sm border border-[var(--border-subtle)] overflow-hidden">
                     <div
                       className={
                         caseItem.activityDropPct >= 30
-                          ? 'h-full bg-[#991B1B]'
-                          : 'h-full bg-[#B45309]'
+                          ? 'h-full bg-[var(--status-danger-text)]'
+                          : 'h-full bg-[var(--status-warn-text)]'
                       }
                       style={{ width: `${activityPct}%` }}
                     />
@@ -366,8 +368,8 @@ export default function DoctorCaseReviewPage() {
               </div>
 
               {/* Checked Symptoms */}
-              <div className="pt-3 border-t border-[#D6D3D1]">
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
+              <div className="pt-3 border-t border-[var(--border-subtle)]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
                   {t.diagnosis.reportedSymptoms}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -375,31 +377,31 @@ export default function DoctorCaseReviewPage() {
                     caseItem.symptoms.map((sym) => (
                       <span
                         key={sym}
-                        className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-1 text-xs font-semibold text-[#1C1917]"
+                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
                       >
                         ✓ {t.scan.symptoms[sym] ?? sym}
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-stone-500">—</span>
+                    <span className="text-xs text-[var(--text-muted)]">—</span>
                   )}
                 </div>
               </div>
 
               {/* Engine Triage Prediction */}
-              <div className="pt-3 border-t border-[#D6D3D1] space-y-1.5">
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     {t.diagnosis.suspectedCondition}
                   </p>
-                  <span className="text-xs font-bold text-[#1C1917] tabular-nums">
+                  <span className="text-xs font-bold text-[var(--text-primary)] tabular-nums">
                     {result.confidencePct}%
                   </span>
                 </div>
-                <p className="text-sm font-bold text-[#1C1917]">
+                <p className="text-sm font-bold text-[var(--text-primary)]">
                   {result.suspectedDisease}
                 </p>
-                <p className="text-xs leading-relaxed text-stone-600">
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                   {result.summary}
                 </p>
               </div>
@@ -407,18 +409,18 @@ export default function DoctorCaseReviewPage() {
 
             {/* Exposed Nearby Herd Mates */}
             {nearbyAnimals.length > 0 && (
-              <section className="bg-amber-50 border border-[#B45309] border-l-4 border-l-[#B45309] rounded-md p-4 space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+              <section className="bg-[var(--status-warn-bg)] border border-[var(--status-warn-border)] border-l-4 border-l-[var(--status-warn-border)] rounded-md p-4 space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--status-warn-text)]">
                   {t.diagnosis.nearbyWarning}
                 </h3>
-                <p className="text-xs text-[#1C1917]">
+                <p className="text-xs text-[var(--text-primary)]">
                   {result.exposedWarning}
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {nearbyAnimals.slice(0, 4).map((m) => (
                     <span
                       key={m.tagNumber}
-                      className="rounded-md border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1C1917] tabular-nums"
+                      className="rounded-md border border-[var(--status-warn-border)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums"
                     >
                       Tag #{m.tagNumber} ({m.stall})
                     </span>
@@ -432,13 +434,13 @@ export default function DoctorCaseReviewPage() {
           <div className="space-y-4">
             <form
               onSubmit={handleConfirmAndPush}
-              className="bg-white border border-[#D6D3D1] rounded-md p-5 space-y-4"
+              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-5 space-y-4"
             >
-              <div className="border-b border-[#D6D3D1] pb-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <div className="border-b border-[var(--border-subtle)] pb-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   {t.doctor.vetDecisionLabel}
                 </p>
-                <h2 className="text-lg font-bold text-[#1C1917] mt-0.5">
+                <h2 className="text-lg font-bold text-[var(--text-primary)] mt-0.5">
                   {t.doctor.confirmOverrideLabel}
                 </h2>
               </div>
@@ -446,7 +448,7 @@ export default function DoctorCaseReviewPage() {
               <div>
                 <label
                   htmlFor="diagnosis-select"
-                  className="block text-xs font-semibold text-[#1C1917] mb-1.5"
+                  className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
                 >
                   {t.doctor.confirmOverrideLabel}
                 </label>
@@ -467,7 +469,7 @@ export default function DoctorCaseReviewPage() {
                       setAnimalStatus('At Risk');
                     }
                   }}
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2.5 text-sm font-medium text-[#1C1917] focus:outline-none focus:border-[#166534]"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   {DIAGNOSIS_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -481,7 +483,7 @@ export default function DoctorCaseReviewPage() {
                 <div>
                   <label
                     htmlFor="animal-status-select"
-                    className="block text-xs font-semibold text-[#1C1917] mb-1.5"
+                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
                   >
                     {t.doctor.herdIsolationLabel}
                   </label>
@@ -491,7 +493,7 @@ export default function DoctorCaseReviewPage() {
                     onChange={(e) =>
                       setAnimalStatus(e.target.value as AnimalStatus)
                     }
-                    className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs font-semibold text-[#1C1917]"
+                    className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
                   >
                     <option value="Isolated">{t.common.statusIsolated}</option>
                     <option value="At Risk">{t.common.statusAtRisk}</option>
@@ -502,7 +504,7 @@ export default function DoctorCaseReviewPage() {
                 <div>
                   <label
                     htmlFor="visit-status-select"
-                    className="block text-xs font-semibold text-[#1C1917] mb-1.5"
+                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
                   >
                     {t.doctor.workflowStatusLabel}
                   </label>
@@ -512,7 +514,7 @@ export default function DoctorCaseReviewPage() {
                     onChange={(e) =>
                       setVisitStatus(e.target.value as VisitStatus)
                     }
-                    className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs font-semibold text-[#1C1917]"
+                    className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
                   >
                     <option value="Visit Scheduled">Visit Scheduled</option>
                     <option value="Confirmed & Treated">
@@ -526,7 +528,7 @@ export default function DoctorCaseReviewPage() {
               <div>
                 <label
                   htmlFor="visit-time-input"
-                  className="block text-xs font-semibold text-[#1C1917] mb-1.5"
+                  className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
                 >
                   {t.doctor.visitTimeLabel}
                 </label>
@@ -536,14 +538,14 @@ export default function DoctorCaseReviewPage() {
                   value={visitTime}
                   onChange={(e) => setVisitTime(e.target.value)}
                   placeholder="e.g. Today, 4:30 PM"
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-[#166534]"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="medicine-input"
-                  className="block text-xs font-semibold text-[#1C1917] mb-1.5"
+                  className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
                 >
                   {t.doctor.prescribedMedLabel}
                 </label>
@@ -552,14 +554,14 @@ export default function DoctorCaseReviewPage() {
                   rows={2}
                   value={prescribedMedicine}
                   onChange={(e) => setPrescribedMedicine(e.target.value)}
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-[#166534]"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="doctor-notes-input"
-                  className="block text-xs font-semibold text-[#1C1917] mb-1.5"
+                  className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
                 >
                   {t.doctor.clinicalNotesLabel}
                 </label>
@@ -568,17 +570,19 @@ export default function DoctorCaseReviewPage() {
                   rows={3}
                   value={doctorNotes}
                   onChange={(e) => setDoctorNotes(e.target.value)}
-                  className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-[#166534]"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-sm py-3 px-4 transition-colors cursor-pointer"
-              >
-                {submitting ? t.common.loading : t.doctor.confirmAndPushBtn}
-              </button>
+              <div className="sticky bottom-20 md:bottom-4 z-20 rounded-md bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-subtle)] shadow-sm p-3">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-md bg-[var(--accent)] hover:opacity-90 disabled:opacity-60 text-[var(--accent-text)] font-bold text-sm py-2.5 px-4 active:scale-[0.98] motion-safe:transition-all motion-safe:duration-150 ease-out cursor-pointer"
+                >
+                  {submitting ? t.common.loading : t.doctor.confirmAndPushBtn}
+                </button>
+              </div>
             </form>
           </div>
         </div>

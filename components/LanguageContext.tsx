@@ -2,8 +2,15 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Language, TRANSLATIONS, TranslationDictionary } from '@/lib/i18n';
+import { useToast } from '@/components/ToastContext';
 
 const STORAGE_KEY = 'pashurakshak_lang';
+
+const LANGUAGE_NAMES: Record<Language, string> = {
+  en: 'English',
+  kn: 'ಕನ್ನಡ',
+  hi: 'हिन्दी',
+};
 
 interface LanguageContextValue {
   lang: Language;
@@ -19,6 +26,7 @@ const LanguageContext = createContext<LanguageContextValue>({
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>('en');
+  const { showToast } = useToast();
 
   useEffect(() => {
     try {
@@ -38,6 +46,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage access errors
     }
+    showToast(`Language: ${LANGUAGE_NAMES[nextLang]}`);
   }
 
   return (

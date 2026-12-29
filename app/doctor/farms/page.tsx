@@ -22,11 +22,11 @@ interface DoctorCasesResponse {
 function getStatusBadge(status: AnimalStatus): string {
   switch (status) {
     case 'Healthy':
-      return 'bg-emerald-50 text-[#166534] border-emerald-300';
+      return 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] border-[var(--status-ok-border)]';
     case 'At Risk':
-      return 'bg-amber-50 text-[#B45309] border-amber-300';
+      return 'bg-[var(--status-warn-bg)] text-[var(--status-warn-text)] border-[var(--status-warn-border)]';
     case 'Isolated':
-      return 'bg-red-50 text-[#991B1B] border-red-300';
+      return 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]';
   }
 }
 
@@ -68,60 +68,60 @@ export default function DoctorFarmsPage() {
   return (
     <DoctorShell>
       <div className="space-y-6">
-        <div className="border-b border-[#D6D3D1] pb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+        <div className="border-b border-[var(--border-subtle)] pb-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             {t.nav.vetCommand}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-0.5">
             {t.doctor.farmsTitle}
           </h1>
         </div>
 
         {/* Registered Farm Overview Card */}
-        <section className="bg-white border border-[#D6D3D1] rounded-md p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-sm bg-[#166534]" />
-              <h2 className="text-base font-bold text-[#1C1917]">
+              <span className="h-2.5 w-2.5 rounded-sm bg-[var(--accent)]" />
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
                 {data?.farmProfile.name ?? 'Ramesh Dairy Farm'}
               </h2>
             </div>
-            <p className="text-xs text-stone-600 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               {data?.farmProfile.village ?? 'Kengeri Rural, Bengaluru'} •
               +91 98450 12345
             </p>
           </div>
 
           <div className="flex items-center gap-3 text-xs tabular-nums">
-            <div className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-center">
-              <p className="text-[10px] font-semibold uppercase text-stone-500">
+            <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-center">
+              <p className="text-[10px] font-semibold uppercase text-[var(--text-muted)]">
                 {t.herd.filterAll}
               </p>
-              <p className="text-base font-bold text-[#1C1917]">
+              <p className="text-base font-bold text-[var(--text-primary)]">
                 {data?.herdSummary.total ?? 6}
               </p>
             </div>
-            <div className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-center">
-              <p className="text-[10px] font-semibold uppercase text-[#166534]">
+            <div className="rounded-md border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-2 text-center">
+              <p className="text-[10px] font-semibold uppercase text-[var(--status-ok-text)]">
                 {t.dashboard.healthy}
               </p>
-              <p className="text-base font-bold text-[#166534]">
+              <p className="text-base font-bold text-[var(--status-ok-text)]">
                 {data?.herdSummary.healthy ?? 0}
               </p>
             </div>
-            <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-center">
-              <p className="text-[10px] font-semibold uppercase text-[#B45309]">
+            <div className="rounded-md border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-center">
+              <p className="text-[10px] font-semibold uppercase text-[var(--status-warn-text)]">
                 {t.dashboard.atRisk}
               </p>
-              <p className="text-base font-bold text-[#B45309]">
+              <p className="text-base font-bold text-[var(--status-warn-text)]">
                 {data?.herdSummary.atRisk ?? 0}
               </p>
             </div>
-            <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-center">
-              <p className="text-[10px] font-semibold uppercase text-[#991B1B]">
+            <div className="rounded-md border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-center">
+              <p className="text-[10px] font-semibold uppercase text-[var(--status-danger-text)]">
                 {t.dashboard.isolated}
               </p>
-              <p className="text-base font-bold text-[#991B1B]">
+              <p className="text-base font-bold text-[var(--status-danger-text)]">
                 {data?.herdSummary.isolated ?? 0}
               </p>
             </div>
@@ -129,21 +129,21 @@ export default function DoctorFarmsPage() {
         </section>
 
         {error && (
-          <div className="bg-red-50 border border-[#991B1B] rounded-md p-3 text-xs text-[#991B1B]">
+          <div className="bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] rounded-md p-3 text-xs text-[var(--status-danger-text)]">
             {error}
           </div>
         )}
 
         {/* Live Herd Table */}
         {loading ? (
-          <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 text-xs text-[var(--text-muted)]">
             {t.common.loading}
           </div>
         ) : (
-          <div className="bg-white border border-[#D6D3D1] rounded-md overflow-x-auto">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#D6D3D1] bg-[#EAE8E1]/60 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   <th className="py-3 px-4">{t.herd.colAnimal}</th>
                   <th className="py-3 px-4">{t.herd.colSpecies}</th>
                   <th className="py-3 px-4">{t.herd.colStall}</th>
@@ -153,13 +153,13 @@ export default function DoctorFarmsPage() {
                   <th className="py-3 px-4 text-right">{t.herd.colAction}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D6D3D1] text-xs">
+              <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
                 {(data?.animals ?? []).map((animal) => {
                   const activeCase = latestCaseByTag.get(animal.tagNumber);
                   return (
                     <tr
                       key={animal.tagNumber}
-                      className="hover:bg-[#F4F4F0]/70 transition-colors"
+                      className="hover:bg-[var(--bg-canvas)]/70 transition-colors"
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
@@ -173,31 +173,31 @@ export default function DoctorFarmsPage() {
                             />
                           </div>
                           <div>
-                            <p className="font-bold text-[#1C1917] tabular-nums">
+                            <p className="font-bold text-[var(--text-primary)] tabular-nums">
                               Tag #{animal.tagNumber}
                             </p>
-                            <p className="text-stone-600">{animal.name}</p>
+                            <p className="text-[var(--text-muted)]">{animal.name}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-medium text-[#1C1917]">
+                      <td className="py-3 px-4 font-medium text-[var(--text-primary)]">
                         {animal.breed}
                       </td>
-                      <td className="py-3 px-4 text-stone-600">
+                      <td className="py-3 px-4 text-[var(--text-muted)]">
                         {animal.stall}
                       </td>
                       <td
                         className={`py-3 px-4 font-bold tabular-nums ${
                           animal.tempF >= 103.5
-                            ? 'text-[#991B1B]'
+                            ? 'text-[var(--status-danger-text)]'
                             : animal.tempF >= 102.5
-                            ? 'text-[#B45309]'
-                            : 'text-[#166534]'
+                            ? 'text-[var(--status-warn-text)]'
+                            : 'text-[var(--status-ok-text)]'
                         }`}
                       >
                         {animal.tempF.toFixed(1)}°F
                       </td>
-                      <td className="py-3 px-4 text-stone-700 tabular-nums">
+                      <td className="py-3 px-4 text-[var(--text-muted)] tabular-nums">
                         -{animal.activityDropPct}%
                       </td>
                       <td className="py-3 px-4">
@@ -213,12 +213,12 @@ export default function DoctorFarmsPage() {
                         {activeCase ? (
                           <Link
                             href={`/doctor/cases/${activeCase.id}`}
-                            className="inline-block rounded-md bg-[#166534] hover:bg-[#14532D] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                            className="inline-block rounded-md bg-[var(--accent)] hover:opacity-90 text-[var(--accent-text)] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
                           >
                             {t.doctor.reviewBtn}
                           </Link>
                         ) : (
-                          <span className="text-stone-400">—</span>
+                          <span className="text-[var(--text-muted)]">—</span>
                         )}
                       </td>
                     </tr>

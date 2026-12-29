@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
 import { useLanguage } from '@/components/LanguageContext';
+import { useToast } from '@/components/ToastContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { Animal, HealthScan } from '@/lib/mockStore';
 
@@ -22,18 +23,18 @@ function getRiskBadgeStyle(risk: ContagionRisk): {
   switch (risk) {
     case 'HIGH':
       return {
-        badge: 'bg-red-50 text-[#991B1B] border-[#991B1B]',
-        bar: 'bg-[#991B1B]',
+        badge: 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]',
+        bar: 'bg-[var(--status-danger-text)]',
       };
     case 'MEDIUM':
       return {
-        badge: 'bg-amber-50 text-[#B45309] border-[#B45309]',
-        bar: 'bg-[#B45309]',
+        badge: 'bg-[var(--status-warn-bg)] text-[var(--status-warn-text)] border-[var(--status-warn-border)]',
+        bar: 'bg-[var(--status-warn-text)]',
       };
     case 'LOW':
       return {
-        badge: 'bg-emerald-50 text-[#166534] border-[#166534]',
-        bar: 'bg-[#166534]',
+        badge: 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] border-[var(--accent)]',
+        bar: 'bg-[var(--accent)]',
       };
   }
 }
@@ -42,6 +43,7 @@ export default function DiagnosisDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { t } = useLanguage();
+  const { showToast } = useToast();
   const scanId = params?.id ?? '';
 
   const [data, setData] = useState<ScanDetailResponse | null>(null);
@@ -106,9 +108,9 @@ export default function DiagnosisDetailPage() {
       const json = (await res.json()) as { animal: Animal };
       setData((prev) => (prev ? { ...prev, animal: json.animal } : prev));
       setIsolatedSuccess(true);
-      setActionBanner(
-        `Tag #${json.animal.tagNumber} → Isolation Shed (${t.common.statusIsolated}).`
-      );
+      const msg = `Tag #${json.animal.tagNumber} → Isolation Shed (${t.common.statusIsolated}).`;
+      setActionBanner(msg);
+      showToast(msg);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to mark animal as isolated.'
@@ -132,6 +134,7 @@ export default function DiagnosisDetailPage() {
     try {
       await navigator.clipboard.writeText(text);
       setActionBanner('Copied.');
+      showToast('Field summary copied.');
     } catch {
       setActionBanner('Summary prepared.');
     }
@@ -167,7 +170,7 @@ export default function DiagnosisDetailPage() {
   if (loading) {
     return (
       <AppShell>
-        <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-600">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 text-xs text-[var(--text-muted)]">
           {t.common.loading}
         </div>
       </AppShell>
@@ -177,13 +180,13 @@ export default function DiagnosisDetailPage() {
   if (error || !data) {
     return (
       <AppShell>
-        <div className="bg-white border border-[#991B1B] rounded-md p-4 space-y-3">
-          <p className="text-sm font-bold text-[#991B1B]">
+        <div className="bg-[var(--bg-surface)] border border-[var(--status-danger-border)] rounded-md p-4 space-y-3">
+          <p className="text-sm font-bold text-[var(--status-danger-text)]">
             {error || 'Report unavailable'}
           </p>
           <Link
             href="/scan"
-            className="inline-block rounded-md bg-[#166534] text-white text-xs font-semibold px-3 py-2"
+            className="inline-block rounded-md bg-[var(--accent)] text-[var(--accent-text)] text-xs font-semibold px-3 py-2"
           >
             {t.common.back}
           </Link>
@@ -213,16 +216,16 @@ export default function DiagnosisDetailPage() {
       <div className="space-y-5">
         {/* Breadcrumb & Field Sheet Utilities */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-stone-500">
-            <Link href="/dashboard" className="hover:text-[#1C1917] font-medium">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <Link href="/dashboard" className="hover:text-[var(--text-primary)] font-medium">
               {t.nav.dashboard}
             </Link>
             <span>/</span>
-            <Link href="/scan" className="hover:text-[#1C1917] font-medium">
+            <Link href="/scan" className="hover:text-[var(--text-primary)] font-medium">
               {t.nav.symptomScanner}
             </Link>
             <span>/</span>
-            <span className="text-[#1C1917] font-semibold">
+            <span className="text-[var(--text-primary)] font-semibold">
               #{scan.tagNumber}
             </span>
           </div>
@@ -231,14 +234,14 @@ export default function DiagnosisDetailPage() {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-2.5 py-1 text-xs font-semibold text-[#1C1917] transition-colors cursor-pointer"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               {t.diagnosis.copySummary}
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-2.5 py-1 text-xs font-semibold text-[#1C1917] transition-colors cursor-pointer"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               {t.diagnosis.printSheet}
             </button>
@@ -246,22 +249,22 @@ export default function DiagnosisDetailPage() {
         </div>
 
         {/* Official Veterinary Field Sheet Header */}
-        <section className="bg-[#EAE8E1] border border-[#D6D3D1] rounded-md px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <section className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-md px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--status-ok-text)]">
                 {t.diagnosis.quarantinePlanBanner}
               </span>
-              <span className="text-stone-400">•</span>
-              <span className="text-[11px] font-mono text-stone-600">
+              <span className="text-[var(--text-muted)]">•</span>
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">
                 REF: {scan.id}
               </span>
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-1 tabular-nums">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-1 tabular-nums">
               Tag #{scan.tagNumber}
               {animal ? ` • ${animal.name} (${animal.breed})` : ''}
             </h1>
-            <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5 tabular-nums">
               {new Date(scan.createdAt).toLocaleString('en-IN')} •{' '}
               {animal?.stall ?? 'Farm Shed'}
             </p>
@@ -277,7 +280,7 @@ export default function DiagnosisDetailPage() {
         {actionBanner && (
           <div
             role="status"
-            className="bg-emerald-50 border border-[#166534] rounded-md px-3.5 py-2.5 text-xs font-semibold text-[#166534]"
+            className="bg-[var(--status-ok-bg)] border border-[var(--accent)] rounded-md px-3.5 py-2.5 text-xs font-semibold text-[var(--status-ok-text)]"
           >
             ✓ {actionBanner}
           </div>
@@ -286,12 +289,12 @@ export default function DiagnosisDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column: Clinical Assessment & Telemetry Gauges */}
           <div className="space-y-4">
-            <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-4">
+            <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 space-y-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   {t.diagnosis.suspectedCondition}
                 </p>
-                <h2 className="text-xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)] mt-0.5">
                   {result.suspectedDisease}
                 </h2>
               </div>
@@ -299,52 +302,52 @@ export default function DiagnosisDetailPage() {
               {/* Confidence Percentage Bar */}
               <div>
                 <div className="flex items-center justify-between text-xs font-semibold mb-1.5 tabular-nums">
-                  <span className="text-stone-600">
+                  <span className="text-[var(--text-muted)]">
                     {t.diagnosis.triageConfidence}
                   </span>
-                  <span className="text-[#1C1917]">{result.confidencePct}%</span>
+                  <span className="text-[var(--text-primary)]">{result.confidencePct}%</span>
                 </div>
-                <div className="w-full h-2.5 bg-[#F4F4F0] rounded-sm border border-[#D6D3D1] overflow-hidden">
+                <div className="w-full h-2.5 bg-[var(--bg-canvas)] rounded-sm border border-[var(--border-subtle)] overflow-hidden">
                   <div
-                    className={`h-full transition-all ${riskStyle.bar}`}
+                    className={`h-full motion-safe:transition-all motion-safe:duration-500 ease-out ${riskStyle.bar}`}
                     style={{ width: `${result.confidencePct}%` }}
                   />
                 </div>
               </div>
 
-              <p className="text-xs leading-relaxed text-stone-700">
+              <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                 {result.summary}
               </p>
 
               {/* Visual Temperature & Activity Gauge Bars */}
-              <div className="pt-3 border-t border-[#D6D3D1] space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   {t.diagnosis.telemetryGauges}
                 </p>
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">{t.scan.bodyTemp}</span>
+                    <span className="text-[var(--text-muted)]">{t.scan.bodyTemp}</span>
                     <span
                       className={`font-bold ${
                         scan.tempF >= 103.5
-                          ? 'text-[#991B1B]'
+                          ? 'text-[var(--status-danger-text)]'
                           : scan.tempF >= 102.5
-                          ? 'text-[#B45309]'
-                          : 'text-[#166534]'
+                          ? 'text-[var(--status-warn-text)]'
+                          : 'text-[var(--status-ok-text)]'
                       }`}
                     >
                       {scan.tempF.toFixed(1)}°F
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-[#F4F4F0] rounded-sm border border-[#D6D3D1] overflow-hidden">
+                  <div className="w-full h-2 bg-[var(--bg-canvas)] rounded-sm border border-[var(--border-subtle)] overflow-hidden">
                     <div
                       className={
                         scan.tempF >= 103.5
-                          ? 'h-full bg-[#991B1B]'
+                          ? 'h-full bg-[var(--status-danger-text)]'
                           : scan.tempF >= 102.5
-                          ? 'h-full bg-[#B45309]'
-                          : 'h-full bg-[#166534]'
+                          ? 'h-full bg-[var(--status-warn-text)]'
+                          : 'h-full bg-[var(--accent)]'
                       }
                       style={{ width: `${tempPct}%` }}
                     />
@@ -353,19 +356,19 @@ export default function DiagnosisDetailPage() {
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">{t.scan.activityDrop}</span>
-                    <span className="font-bold text-[#1C1917]">
+                    <span className="text-[var(--text-muted)]">{t.scan.activityDrop}</span>
+                    <span className="font-bold text-[var(--text-primary)]">
                       -{scan.activityDropPct}%
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-[#F4F4F0] rounded-sm border border-[#D6D3D1] overflow-hidden">
+                  <div className="w-full h-2 bg-[var(--bg-canvas)] rounded-sm border border-[var(--border-subtle)] overflow-hidden">
                     <div
                       className={
                         scan.activityDropPct >= 30
-                          ? 'h-full bg-[#991B1B]'
+                          ? 'h-full bg-[var(--status-danger-text)]'
                           : scan.activityDropPct >= 15
-                          ? 'h-full bg-[#B45309]'
-                          : 'h-full bg-[#166534]'
+                          ? 'h-full bg-[var(--status-warn-text)]'
+                          : 'h-full bg-[var(--accent)]'
                       }
                       style={{ width: `${activityPct}%` }}
                     />
@@ -374,7 +377,7 @@ export default function DiagnosisDetailPage() {
               </div>
 
               {/* Scan Photo & Symptoms */}
-              <div className="pt-3 border-t border-[#D6D3D1] flex items-center gap-3">
+              <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center gap-3">
                 <div className="w-24 h-18 shrink-0 rounded-md overflow-hidden">
                   <SafeImage
                     src={scan.imagePath}
@@ -384,8 +387,8 @@ export default function DiagnosisDetailPage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="text-xs text-stone-600">
-                  <span className="font-semibold text-[#1C1917]">
+                <div className="text-xs text-[var(--text-muted)]">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {t.diagnosis.reportedSymptoms}
                   </span>{' '}
                   {scan.symptoms.length > 0
@@ -398,11 +401,11 @@ export default function DiagnosisDetailPage() {
             </section>
 
             {/* Recommended Treatment */}
-            <section className="bg-white border border-[#D6D3D1] rounded-md p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+            <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                 {t.diagnosis.recommendedProtocol}
               </h3>
-              <p className="text-xs leading-relaxed text-[#1C1917]">
+              <p className="text-xs leading-relaxed text-[var(--text-primary)]">
                 {result.recommendedTreatment}
               </p>
             </section>
@@ -410,19 +413,19 @@ export default function DiagnosisDetailPage() {
 
           {/* Right Column: Numbered Protocol Steps, Exposure Warning & Actions */}
           <div className="space-y-4">
-            <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-3">
+            <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   {t.diagnosis.isolationChecklist}
                 </h3>
                 {animal && (
                   <span
                     className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                       animal.status === 'Isolated'
-                        ? 'bg-red-50 text-[#991B1B] border-red-300'
+                        ? 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]'
                         : animal.status === 'At Risk'
-                        ? 'bg-amber-50 text-[#B45309] border-amber-300'
-                        : 'bg-emerald-50 text-[#166534] border-emerald-300'
+                        ? 'bg-[var(--status-warn-bg)] text-[var(--status-warn-text)] border-[var(--status-warn-border)]'
+                        : 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] border-[var(--status-ok-border)]'
                     }`}
                   >
                     {animal.status}
@@ -439,8 +442,8 @@ export default function DiagnosisDetailPage() {
                       key={idx}
                       className={`flex items-start gap-3 rounded-md border p-3 text-xs cursor-pointer transition-colors ${
                         checked
-                          ? 'bg-[#F9F8F6] border-emerald-300 text-stone-500'
-                          : 'bg-[#F4F4F0] border-[#D6D3D1] text-[#1C1917] hover:border-stone-400'
+                          ? 'bg-[var(--bg-subtle)]/60 border-[var(--status-ok-border)] text-[var(--text-muted)]'
+                          : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)]'
                       }`}
                     >
                       <input
@@ -449,7 +452,7 @@ export default function DiagnosisDetailPage() {
                         onChange={() => toggleStep(idx)}
                         className="mt-0.5 h-4 w-4 accent-[#166534]"
                       />
-                      <span className="font-mono text-[11px] font-bold text-stone-500 mt-0.5 tabular-nums">
+                      <span className="font-mono text-[11px] font-bold text-[var(--text-muted)] mt-0.5 tabular-nums">
                         {stepNum}
                       </span>
                       <span className={checked ? 'line-through' : ''}>
@@ -466,8 +469,8 @@ export default function DiagnosisDetailPage() {
                 disabled={isolating || isolatedSuccess}
                 className={`w-full rounded-md py-2.5 px-4 text-xs font-bold transition-colors cursor-pointer ${
                   isolatedSuccess
-                    ? 'bg-red-50 text-[#991B1B] border border-[#991B1B] cursor-default'
-                    : 'bg-[#991B1B] hover:bg-red-900 text-white'
+                    ? 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border border-[var(--status-danger-border)] cursor-default'
+                    : 'bg-[var(--status-danger-text)] hover:bg-red-900 text-white'
                 }`}
               >
                 {isolatedSuccess
@@ -479,11 +482,11 @@ export default function DiagnosisDetailPage() {
             </section>
 
             {/* Nearby Stall Exposure Warning */}
-            <section className="bg-amber-50 border border-[#B45309] border-l-4 border-l-[#B45309] rounded-md p-4 space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+            <section className="bg-[var(--status-warn-bg)] border border-[var(--status-warn-border)] border-l-4 border-l-[var(--status-warn-border)] rounded-md p-4 space-y-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--status-warn-text)]">
                 {t.diagnosis.nearbyWarning}
               </h3>
-              <p className="text-xs leading-relaxed text-[#1C1917]">
+              <p className="text-xs leading-relaxed text-[var(--text-primary)]">
                 {result.exposedWarning}
               </p>
               {nearbyAnimals.length > 0 && (
@@ -491,7 +494,7 @@ export default function DiagnosisDetailPage() {
                   {nearbyAnimals.slice(0, 4).map((mate) => (
                     <span
                       key={mate.tagNumber}
-                      className="inline-flex items-center rounded-md border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1917] tabular-nums"
+                      className="inline-flex items-center rounded-md border border-[var(--status-warn-border)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums"
                     >
                       Tag #{mate.tagNumber} ({mate.stall})
                     </span>
@@ -504,12 +507,13 @@ export default function DiagnosisDetailPage() {
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() =>
-                  setActionBanner(
-                    'Community Alert Broadcast: Early biosecurity warning sent to 14 neighboring farms within 5 km.'
-                  )
-                }
-                className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] text-[#1C1917] font-bold text-xs py-3 px-4 transition-colors cursor-pointer"
+                onClick={() => {
+                  const msg =
+                    'Community Alert Broadcast: Early biosecurity warning sent to 14 neighboring farms within 5 km.';
+                  setActionBanner(msg);
+                  showToast('Alert broadcast to 14 local farms.');
+                }}
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] text-[var(--text-primary)] font-bold text-xs py-3 px-4 active:scale-[0.98] motion-safe:transition-all motion-safe:duration-150 ease-out cursor-pointer"
               >
                 {t.diagnosis.broadcastAlert}
               </button>
@@ -518,7 +522,7 @@ export default function DiagnosisDetailPage() {
                 type="button"
                 onClick={handleSendReportAndBookVet}
                 disabled={bookingVet}
-                className="rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-xs py-3 px-4 transition-colors cursor-pointer"
+                className="rounded-md bg-[var(--accent)] hover:opacity-90 disabled:opacity-60 text-[var(--accent-text)] font-bold text-xs py-3 px-4 active:scale-[0.98] motion-safe:transition-all motion-safe:duration-150 ease-out cursor-pointer"
               >
                 {bookingVet
                   ? t.common.loading

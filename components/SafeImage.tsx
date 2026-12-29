@@ -81,7 +81,7 @@ export function SafeImage({
         <div
           role="img"
           aria-label={alt}
-          className={`flex flex-col items-center justify-center rounded-md border border-[#D6D3D1] bg-[#EAE8E1] text-[#1C1917] select-none ${className}`}
+          className={`flex flex-col items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] select-none ${className}`}
           style={{
             width: width ? `${width}px` : '100%',
             height: height ? `${height}px` : '100%',
@@ -90,9 +90,9 @@ export function SafeImage({
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#78716C"
+            stroke="currentColor"
             strokeWidth="1.5"
-            className="h-4 w-4 mb-0.5"
+            className="h-4 w-4 mb-0.5 text-[var(--text-muted)]"
             aria-hidden="true"
           >
             <circle cx="12" cy="8" r="3.5" />
@@ -101,7 +101,7 @@ export function SafeImage({
               d="M5.5 19.5c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5"
             />
           </svg>
-          <span className="text-xs font-bold tracking-tight text-[#1C1917]">
+          <span className="text-xs font-bold tracking-tight text-[var(--text-primary)]">
             {initials}
           </span>
         </div>
@@ -114,28 +114,21 @@ export function SafeImage({
         <div
           role="img"
           aria-label={alt}
-          className={`flex flex-col items-center justify-center rounded-md border border-[#D6D3D1] bg-[#EAE8E1] text-[#1C1917] select-none ${className}`}
+          className={`ear-tag-badge relative flex flex-col items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] select-none ${className}`}
           style={{
             width: width ? `${width}px` : '100%',
             height: height ? `${height}px` : '100%',
           }}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#78716C"
-            strokeWidth="1.5"
-            className="h-4 w-4 mb-0.5"
+          {/* Tiny brass eyelet circle */}
+          <span
             aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M7 4h10l2 5v10a1 1 0 01-1 1H6a1 1 0 01-1-1V9l2-5z"
-            />
-            <circle cx="12" cy="8.5" r="1" fill="#78716C" />
-          </svg>
-          <span className="text-[11px] font-bold tabular-nums text-[#1C1917]">
+            className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#E0A952] border border-[#B45309]/60"
+          />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            TAG
+          </span>
+          <span className="text-xs font-bold tabular-nums text-[var(--text-primary)] leading-tight">
             {tagText}
           </span>
         </div>
@@ -151,7 +144,7 @@ export function SafeImage({
       <div
         role="img"
         aria-label={alt}
-        className={`relative flex items-center justify-center overflow-hidden rounded-md border border-dashed border-[#D6D3D1] bg-[#EAE8E1] text-[#1C1917] ${className}`}
+        className={`relative flex items-center justify-center overflow-hidden rounded-md border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] ${className}`}
         style={{
           width: width ? `${width}px` : '100%',
           height: height ? `${height}px` : '100%',
@@ -170,8 +163,8 @@ export function SafeImage({
             width="340"
             height="160"
             rx="4"
-            fill="#F4F4F0"
-            stroke="#D6D3D1"
+            fill="var(--bg-canvas)"
+            stroke="var(--border-subtle)"
             strokeWidth="1.2"
           />
           <line
@@ -179,13 +172,13 @@ export function SafeImage({
             y1="106"
             x2="332"
             y2="106"
-            stroke="#D6D3D1"
+            stroke="var(--border-subtle)"
             strokeWidth="1"
             strokeDasharray="4 3"
           />
           <g
             transform="translate(116, 30)"
-            stroke="#78716C"
+            stroke="var(--text-muted)"
             fill="none"
             strokeWidth="1.5"
             strokeLinecap="round"
@@ -202,7 +195,7 @@ export function SafeImage({
             x="180"
             y="128"
             textAnchor="middle"
-            fill="#1C1917"
+            fill="var(--text-primary)"
             fontSize="10.5"
             fontWeight="600"
             fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
@@ -213,7 +206,7 @@ export function SafeImage({
             x="180"
             y="146"
             textAnchor="middle"
-            fill="#57534E"
+            fill="var(--text-muted)"
             fontSize="10"
             fontFamily="system-ui, -apple-system, sans-serif"
           >
