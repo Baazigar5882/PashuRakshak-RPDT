@@ -2,16 +2,17 @@
 
 import React, { useEffect, useState } from 'react';
 import DoctorShell from '@/components/DoctorShell';
+import { useLanguage } from '@/components/LanguageContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { RegionalAlert } from '@/lib/mockStore';
 
 export default function DoctorAlertsPage() {
+  const { t } = useLanguage();
   const [alerts, setAlerts] = useState<RegionalAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [banner, setBanner] = useState('');
 
-  // Broadcast form
   const [title, setTitle] = useState('');
   const [disease, setDisease] = useState('Lumpy Skin Disease (LSD)');
   const [radiusKm, setRadiusKm] = useState(5);
@@ -65,7 +66,7 @@ export default function DoctorAlertsPage() {
       });
       if (!res.ok) throw new Error('Failed to broadcast advisory.');
       setBanner(
-        `Preventive advisory "${title.trim()}" broadcast to all dairy farms within ${radiusKm} km of Kengeri Rural.`
+        `✓ ${title.trim()} (${radiusKm} km)`
       );
       setTitle('');
       setAdvisory('');
@@ -84,15 +85,11 @@ export default function DoctorAlertsPage() {
       <div className="space-y-6">
         <div className="border-b border-[#D6D3D1] pb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-            Regional Biosecurity Network
+            {t.nav.vetCommand}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
-            Outbreak Map &amp; Village Alerts
+            {t.doctor.alertsTitle}
           </h1>
-          <p className="text-xs text-stone-600 mt-1">
-            Kengeri Rural 5 km radius biosecurity board. Broadcast preventive
-            advisories to nearby dairy farms.
-          </p>
         </div>
 
         {banner && (
@@ -100,7 +97,7 @@ export default function DoctorAlertsPage() {
             role="status"
             className="rounded-md border border-[#166534] bg-emerald-50 px-4 py-3 text-xs font-semibold text-[#166534]"
           >
-            ✓ {banner}
+            {banner}
           </div>
         )}
 
@@ -118,10 +115,10 @@ export default function DoctorAlertsPage() {
           >
             <div className="border-b border-[#D6D3D1] pb-2.5">
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Broadcast Advisory
+                {t.nav.outbreakAlerts}
               </p>
               <h2 className="text-sm font-bold text-[#1C1917] mt-0.5">
-                Issue New Village Alert
+                {t.doctor.issueAlertBtn}
               </h2>
             </div>
 
@@ -166,9 +163,9 @@ export default function DoctorAlertsPage() {
                   }
                   className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2 py-2 text-xs text-[#1C1917]"
                 >
-                  <option value="HIGH">HIGH</option>
-                  <option value="MEDIUM">MEDIUM</option>
-                  <option value="LOW">LOW</option>
+                  <option value="HIGH">{t.common.riskHigh}</option>
+                  <option value="MEDIUM">{t.common.riskMedium}</option>
+                  <option value="LOW">{t.common.riskLow}</option>
                 </select>
               </div>
             </div>
@@ -204,14 +201,14 @@ export default function DoctorAlertsPage() {
 
             <div>
               <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
-                Preventive Advisory Message *
+                Advisory Message *
               </label>
               <textarea
                 rows={3}
                 required
                 value={advisory}
                 onChange={(e) => setAdvisory(e.target.value)}
-                placeholder="Instructions for farmers (quarantine, footbaths, vector spray)..."
+                placeholder="Instructions for farmers..."
                 className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-2 text-xs text-[#1C1917]"
               />
             </div>
@@ -221,9 +218,7 @@ export default function DoctorAlertsPage() {
               disabled={submitting}
               className="w-full rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-xs py-2.5 px-4 transition-colors cursor-pointer"
             >
-              {submitting
-                ? 'Broadcasting...'
-                : 'Broadcast Preventive Advisory'}
+              {submitting ? t.common.loading : t.doctor.broadcastAdvisoryBtn}
             </button>
           </form>
 
@@ -231,16 +226,16 @@ export default function DoctorAlertsPage() {
           <section className="lg:col-span-2 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Active Kengeri Cluster Advisories
+                {t.nav.outbreakAlerts}
               </h2>
               <span className="text-xs font-semibold text-stone-600 tabular-nums">
-                {alerts.length} Active
+                {alerts.length} {t.dashboard.active}
               </span>
             </div>
 
             {loading ? (
               <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-                Loading regional outbreak alerts...
+                {t.common.loading}
               </div>
             ) : (
               <div className="space-y-3">
@@ -261,7 +256,7 @@ export default function DoctorAlertsPage() {
                           {alert.title}
                         </h3>
                         <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
-                          {alert.disease} • {alert.radiusKm} km radius •{' '}
+                          {alert.disease} • {alert.radiusKm} km •{' '}
                           {alert.affectedVillages}
                         </p>
                       </div>
@@ -283,7 +278,7 @@ export default function DoctorAlertsPage() {
                     </p>
 
                     <p className="text-[11px] text-stone-500 tabular-nums pt-1 border-t border-[#D6D3D1]">
-                      Issued by {alert.issuedBy} •{' '}
+                      {alert.issuedBy} •{' '}
                       {new Date(alert.issuedAt).toLocaleString('en-IN')}
                     </p>
                   </article>

@@ -5,18 +5,19 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { Animal, FarmProfile } from '@/lib/mockStore';
 
 interface SymptomOption {
-  label: string;
+  key: string;
   hint: string;
   icon: React.ReactNode;
 }
 
 const SYMPTOM_OPTIONS: SymptomOption[] = [
   {
-    label: 'High Fever',
-    hint: 'Temp ≥ 103.0°F',
+    key: 'High Fever',
+    hint: '≥ 103.0°F',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M10 3v9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5V3z" />
@@ -24,8 +25,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Skin Lumps',
-    hint: 'Nodules on hide',
+    key: 'Skin Lumps',
+    hint: 'Nodules',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <circle cx="7" cy="8" r="2.2" />
@@ -34,8 +35,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Mouth Drool',
-    hint: 'Excessive salivation',
+    key: 'Mouth Drool',
+    hint: 'Salivation',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M10 4c2.5 3.5 4 5.5 4 8a4 4 0 11-8 0c0-2.5 1.5-4.5 4-8z" />
@@ -43,8 +44,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Limping',
-    hint: 'Hoof / gait pain',
+    key: 'Limping',
+    hint: 'Hoof pain',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M6 16l4-6 3 2 2-6" />
@@ -52,8 +53,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Low Milk',
-    hint: 'Sudden yield drop',
+    key: 'Low Milk',
+    hint: 'Yield drop',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l5 5 5-5M10 4v11" />
@@ -61,8 +62,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Coughing',
-    hint: 'Dry / wet cough',
+    key: 'Coughing',
+    hint: 'Airway',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 10h6m2-3l3 3-3 3" />
@@ -70,8 +71,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Udder Swelling',
-    hint: 'Warm / hard quarter',
+    key: 'Udder Swelling',
+    hint: 'Hard quarter',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <rect x="4" y="6" width="12" height="8" rx="2" />
@@ -80,8 +81,8 @@ const SYMPTOM_OPTIONS: SymptomOption[] = [
     ),
   },
   {
-    label: 'Nasal Discharge',
-    hint: 'Mucus / breathing',
+    key: 'Nasal Discharge',
+    hint: 'Mucus',
     icon: (
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 8c3 0 4 4 7 4s3-2 5-2" />
@@ -98,6 +99,7 @@ const PRESET_SCAN_PHOTOS = [
 function ScanFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const tagParam = searchParams.get('tag')?.trim().replace(/^#/, '') ?? '';
 
   const [farmName, setFarmName] = useState('Ramesh Dairy Farm');
@@ -263,20 +265,17 @@ function ScanFormContent() {
         <div className="border-b border-[#D6D3D1] pb-4">
           <div className="flex items-center gap-2 text-xs text-stone-500 mb-1.5">
             <Link href="/dashboard" className="hover:text-[#1C1917] font-medium">
-              Dashboard
+              {t.nav.dashboard}
             </Link>
             <span>/</span>
             <span className="text-[#1C1917] font-semibold">
-              Symptom &amp; Photo Scanner
+              {t.nav.symptomScanner}
             </span>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">
-            Symptom &amp; Photo Scan
+            {t.scan.title}
           </h1>
-          <p className="text-xs text-stone-600 mt-1">
-            Select a tagged animal, attach lesion/visual evidence, and log smart
-            collar vitals for immediate triage.
-          </p>
+          <p className="text-xs text-stone-600 mt-1">{t.scan.subtitle}</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -287,7 +286,7 @@ function ScanFormContent() {
                 htmlFor="animal-select"
                 className="block text-xs font-bold uppercase tracking-wide text-[#1C1917] mb-2"
               >
-                1. Select Tagged Animal
+                {t.scan.selectAnimal}
               </label>
               <select
                 id="animal-select"
@@ -297,7 +296,7 @@ function ScanFormContent() {
                 className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2.5 text-sm font-medium text-[#1C1917] focus:outline-none focus:border-[#166534]"
               >
                 {loadingHerd ? (
-                  <option value="">Loading herd animals...</option>
+                  <option value="">{t.common.loading}</option>
                 ) : (
                   animals.map((a) => (
                     <option key={a.tagNumber} value={a.tagNumber}>
@@ -310,7 +309,7 @@ function ScanFormContent() {
               {selectedAnimal && (
                 <div className="mt-2.5 flex items-center justify-between text-xs text-stone-600 tabular-nums">
                   <span>
-                    Current Status:{' '}
+                    {t.herd.colStatus}:{' '}
                     <strong className="text-[#1C1917]">
                       {selectedAnimal.status}
                     </strong>
@@ -322,9 +321,9 @@ function ScanFormContent() {
 
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
-                  2. Photo Evidence Box
-                </h3>
+                <h2 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
+                  {t.scan.photoEvidenceBox}
+                </h2>
                 <span className="text-[11px] font-mono text-stone-500 truncate max-w-[200px]">
                   {uploadedFileName || imagePath}
                 </span>
@@ -369,7 +368,7 @@ function ScanFormContent() {
                 })}
 
                 <label className="ml-auto inline-flex items-center rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-3 py-1.5 text-xs font-semibold text-[#1C1917] cursor-pointer transition-colors">
-                  <span>Choose Local File</span>
+                  <span>{t.scan.chooseLocalFile}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -385,20 +384,22 @@ function ScanFormContent() {
           <div className="space-y-4">
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
-                  3. Observed Symptoms
-                </h3>
+                <h2 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
+                  {t.scan.observedSymptoms}
+                </h2>
                 <span className="text-xs font-semibold text-stone-600 tabular-nums">
-                  {symptoms.length} selected
+                  {symptoms.length} {t.scan.selectedCount}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 {SYMPTOM_OPTIONS.map((item) => {
-                  const checked = symptoms.includes(item.label);
+                  const checked = symptoms.includes(item.key);
+                  const translatedLabel =
+                    t.scan.symptoms[item.key] ?? item.key;
                   return (
                     <label
-                      key={item.label}
+                      key={item.key}
                       className={`flex items-start gap-2.5 rounded-md border p-2.5 cursor-pointer transition-colors ${
                         checked
                           ? 'border-[#166534] bg-emerald-50/70 text-[#1C1917]'
@@ -408,7 +409,7 @@ function ScanFormContent() {
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={() => toggleSymptom(item.label)}
+                        onChange={() => toggleSymptom(item.key)}
                         className="mt-0.5 h-4 w-4 accent-[#166534] rounded"
                       />
                       <div className="min-w-0 flex-1">
@@ -421,7 +422,7 @@ function ScanFormContent() {
                             {item.icon}
                           </span>
                           <span className="text-xs font-semibold truncate">
-                            {item.label}
+                            {translatedLabel}
                           </span>
                         </div>
                         <p className="text-[10px] text-stone-500 mt-0.5">
@@ -436,11 +437,11 @@ function ScanFormContent() {
 
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
-                  4. Smart Collar Telemetry
-                </h3>
+                <h2 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
+                  {t.scan.collarTelemetry}
+                </h2>
                 <span className="text-[11px] text-stone-500">
-                  Editable for testing
+                  {t.scan.editableNote}
                 </span>
               </div>
 
@@ -451,7 +452,7 @@ function ScanFormContent() {
                     htmlFor="temp-input"
                     className="text-xs font-semibold text-[#1C1917]"
                   >
-                    Body Temp (°F)
+                    {t.scan.bodyTemp}
                   </label>
                   <div className="flex items-center gap-1.5">
                     <input
@@ -479,8 +480,8 @@ function ScanFormContent() {
                   className="w-full accent-[#166534]"
                 />
                 <div className="flex justify-between text-[10px] text-stone-500 tabular-nums mt-0.5">
-                  <span>98.0°F (Normal)</span>
-                  <span>103.5°F+ (High Fever)</span>
+                  <span>98.0°F</span>
+                  <span>103.5°F+</span>
                   <span>107.0°F</span>
                 </div>
               </div>
@@ -492,7 +493,7 @@ function ScanFormContent() {
                     htmlFor="activity-input"
                     className="text-xs font-semibold text-[#1C1917]"
                   >
-                    Activity Drop (%)
+                    {t.scan.activityDrop}
                   </label>
                   <div className="flex items-center gap-1.5">
                     <input
@@ -522,8 +523,8 @@ function ScanFormContent() {
                   className="w-full accent-[#166534]"
                 />
                 <div className="flex justify-between text-[10px] text-stone-500 tabular-nums mt-0.5">
-                  <span>0% (Active)</span>
-                  <span>25% (Lethargic)</span>
+                  <span>0%</span>
+                  <span>25%</span>
                   <span>100%</span>
                 </div>
               </div>
@@ -542,14 +543,14 @@ function ScanFormContent() {
             href="/dashboard"
             className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition-colors"
           >
-            Cancel
+            {t.common.cancel}
           </Link>
           <button
             type="submit"
             disabled={submitting || loadingHerd}
             className="rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-sm py-2.5 px-6 transition-colors cursor-pointer"
           >
-            {submitting ? 'Running Triage Engine...' : 'Run Early Diagnosis'}
+            {submitting ? t.scan.runningTriage : t.scan.runEarlyDiagnosis}
           </button>
         </div>
       </form>
@@ -563,7 +564,7 @@ export default function ScanPage() {
       fallback={
         <AppShell>
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-600">
-            Loading symptom scanner...
+            Loading...
           </div>
         </AppShell>
       }

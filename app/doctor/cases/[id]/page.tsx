@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import DoctorShell from '@/components/DoctorShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { Animal, AnimalStatus, HealthScan, VisitStatus } from '@/lib/mockStore';
 
@@ -41,13 +42,13 @@ function getRiskBadge(risk: ContagionRisk): string {
 
 export default function DoctorCaseReviewPage() {
   const params = useParams<{ id: string }>();
+  const { t } = useLanguage();
   const caseId = params?.id ?? '';
 
   const [data, setData] = useState<CaseDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Doctor Action Form state
   const [confirmedDisease, setConfirmedDisease] = useState(
     'Lumpy Skin Disease (LSD)'
   );
@@ -153,7 +154,7 @@ export default function DoctorCaseReviewPage() {
         prev ? { ...prev, caseItem: json.caseItem! } : prev
       );
       setConfirmationBanner(
-        `Diagnosis confirmed (${confirmedDisease}) & prescription pushed to ${json.caseItem.farmName}. Farmer's /vet checklist and /herd status updated.`
+        `✓ ${confirmedDisease} → ${json.caseItem.farmName} (/vet & /herd updated)`
       );
     } catch (err) {
       setError(
@@ -168,7 +169,7 @@ export default function DoctorCaseReviewPage() {
     return (
       <DoctorShell>
         <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-600">
-          Loading farmer case submission...
+          {t.common.loading}
         </div>
       </DoctorShell>
     );
@@ -183,7 +184,7 @@ export default function DoctorCaseReviewPage() {
             href="/doctor/dashboard"
             className="inline-block rounded-md bg-[#166534] text-white text-xs font-semibold px-3 py-2"
           >
-            Back to Case Queue
+            {t.common.back}
           </Link>
         </div>
       </DoctorShell>
@@ -212,18 +213,18 @@ export default function DoctorCaseReviewPage() {
               href="/doctor/dashboard"
               className="hover:text-[#1C1917] font-medium"
             >
-              Case Queue
+              {t.nav.caseQueue}
             </Link>
             <span>/</span>
             <span className="text-[#1C1917] font-semibold">
-              Case #{caseItem.tagNumber} ({caseItem.id})
+              #{caseItem.tagNumber}
             </span>
           </div>
           <Link
             href="/doctor/dashboard"
             className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-3 py-1 text-xs font-semibold text-[#1C1917]"
           >
-            ← Back to Queue
+            ← {t.common.back}
           </Link>
         </div>
 
@@ -231,7 +232,7 @@ export default function DoctorCaseReviewPage() {
         <section className="bg-[#EAE8E1] border border-[#D6D3D1] rounded-md px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
-              CASE REVIEW &amp; PRESCRIPTION SHEET
+              {t.doctor.caseReviewBanner}
             </p>
             <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5 tabular-nums">
               Tag #{caseItem.tagNumber} • {animal?.name ?? 'Animal'} (
@@ -239,8 +240,7 @@ export default function DoctorCaseReviewPage() {
             </h1>
             <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
               {caseItem.farmName} ({caseItem.village}) •{' '}
-              {animal?.stall ?? 'Shed'} • Submitted{' '}
-              {new Date(caseItem.createdAt).toLocaleString('en-IN')}
+              {animal?.stall ?? 'Shed'}
             </p>
           </div>
           <span
@@ -248,7 +248,7 @@ export default function DoctorCaseReviewPage() {
               result.contagionRisk
             )}`}
           >
-            {result.contagionRisk} CONTAGION RISK
+            {result.contagionRisk} {t.diagnosis.contagionRiskSuffix}
           </span>
         </section>
 
@@ -257,7 +257,7 @@ export default function DoctorCaseReviewPage() {
             role="status"
             className="bg-emerald-50 border border-[#166534] rounded-md px-4 py-3 text-xs font-semibold text-[#166534]"
           >
-            ✓ {confirmationBanner}
+            {confirmationBanner}
           </div>
         )}
 
@@ -272,15 +272,11 @@ export default function DoctorCaseReviewPage() {
           <div className="space-y-4">
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-4">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Farmer-Submitted Visual &amp; Telemetry Report
+                {t.doctor.farmerReportTitle}
               </h2>
 
-              {/* Animal Thumbnail + Lesion Scan Photo */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-1">
-                  <p className="text-[10px] font-semibold uppercase text-stone-500 mb-1">
-                    Animal ID
-                  </p>
                   <div className="h-32 rounded-md overflow-hidden">
                     <SafeImage
                       src={
@@ -295,9 +291,6 @@ export default function DoctorCaseReviewPage() {
                   </div>
                 </div>
                 <div className="col-span-2">
-                  <p className="text-[10px] font-semibold uppercase text-stone-500 mb-1">
-                    Lesion / Scan Photo Evidence
-                  </p>
                   <div className="h-32 rounded-md overflow-hidden">
                     <SafeImage
                       src={caseItem.imagePath}
@@ -313,13 +306,13 @@ export default function DoctorCaseReviewPage() {
               {/* Collar Vitals with Normal-Baseline Comparison Bar */}
               <div className="pt-3 border-t border-[#D6D3D1] space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Smart Collar Vitals vs Normal Baseline
+                  {t.diagnosis.telemetryGauges}
                 </p>
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
                     <span className="text-stone-600">
-                      Body Temp (Normal Baseline: 101.5°F)
+                      {t.scan.bodyTemp} (101.5°F)
                     </span>
                     <span
                       className={`font-bold ${
@@ -354,7 +347,7 @@ export default function DoctorCaseReviewPage() {
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">Activity Drop</span>
+                    <span className="text-stone-600">{t.scan.activityDrop}</span>
                     <span className="font-bold text-[#1C1917]">
                       -{caseItem.activityDropPct}%
                     </span>
@@ -375,7 +368,7 @@ export default function DoctorCaseReviewPage() {
               {/* Checked Symptoms */}
               <div className="pt-3 border-t border-[#D6D3D1]">
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
-                  Checked Farmer Symptoms
+                  {t.diagnosis.reportedSymptoms}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {caseItem.symptoms.length > 0 ? (
@@ -384,13 +377,11 @@ export default function DoctorCaseReviewPage() {
                         key={sym}
                         className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-1 text-xs font-semibold text-[#1C1917]"
                       >
-                        ✓ {sym}
+                        ✓ {t.scan.symptoms[sym] ?? sym}
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-stone-500">
-                      No symptoms checked
-                    </span>
+                    <span className="text-xs text-stone-500">—</span>
                   )}
                 </div>
               </div>
@@ -399,10 +390,10 @@ export default function DoctorCaseReviewPage() {
               <div className="pt-3 border-t border-[#D6D3D1] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    Engine Triage Prediction
+                    {t.diagnosis.suspectedCondition}
                   </p>
                   <span className="text-xs font-bold text-[#1C1917] tabular-nums">
-                    {result.confidencePct}% Confidence
+                    {result.confidencePct}%
                   </span>
                 </div>
                 <p className="text-sm font-bold text-[#1C1917]">
@@ -418,7 +409,7 @@ export default function DoctorCaseReviewPage() {
             {nearbyAnimals.length > 0 && (
               <section className="bg-amber-50 border border-[#B45309] border-l-4 border-l-[#B45309] rounded-md p-4 space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
-                  Adjacent Stall Herd Exposure
+                  {t.diagnosis.nearbyWarning}
                 </h3>
                 <p className="text-xs text-[#1C1917]">
                   {result.exposedWarning}
@@ -445,20 +436,19 @@ export default function DoctorCaseReviewPage() {
             >
               <div className="border-b border-[#D6D3D1] pb-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Veterinary Officer Decision
+                  {t.doctor.vetDecisionLabel}
                 </p>
                 <h2 className="text-lg font-bold text-[#1C1917] mt-0.5">
-                  Confirm Diagnosis &amp; Prescribe Treatment
+                  {t.doctor.confirmOverrideLabel}
                 </h2>
               </div>
 
-              {/* Confirm or Override Diagnosis */}
               <div>
                 <label
                   htmlFor="diagnosis-select"
                   className="block text-xs font-semibold text-[#1C1917] mb-1.5"
                 >
-                  Confirm or Override Diagnosis
+                  {t.doctor.confirmOverrideLabel}
                 </label>
                 <select
                   id="diagnosis-select"
@@ -487,14 +477,13 @@ export default function DoctorCaseReviewPage() {
                 </select>
               </div>
 
-              {/* Animal Herd Status & Visit Status */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label
                     htmlFor="animal-status-select"
                     className="block text-xs font-semibold text-[#1C1917] mb-1.5"
                   >
-                    Herd Isolation Status
+                    {t.doctor.herdIsolationLabel}
                   </label>
                   <select
                     id="animal-status-select"
@@ -504,9 +493,9 @@ export default function DoctorCaseReviewPage() {
                     }
                     className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs font-semibold text-[#1C1917]"
                   >
-                    <option value="Isolated">Isolated (Isolation Shed)</option>
-                    <option value="At Risk">At Risk (Monitor)</option>
-                    <option value="Healthy">Healthy (Cleared)</option>
+                    <option value="Isolated">{t.common.statusIsolated}</option>
+                    <option value="At Risk">{t.common.statusAtRisk}</option>
+                    <option value="Healthy">{t.common.statusHealthy}</option>
                   </select>
                 </div>
 
@@ -515,7 +504,7 @@ export default function DoctorCaseReviewPage() {
                     htmlFor="visit-status-select"
                     className="block text-xs font-semibold text-[#1C1917] mb-1.5"
                   >
-                    Case Workflow Status
+                    {t.doctor.workflowStatusLabel}
                   </label>
                   <select
                     id="visit-status-select"
@@ -534,13 +523,12 @@ export default function DoctorCaseReviewPage() {
                 </div>
               </div>
 
-              {/* Visit Time */}
               <div>
                 <label
                   htmlFor="visit-time-input"
                   className="block text-xs font-semibold text-[#1C1917] mb-1.5"
                 >
-                  Scheduled Farm Visit Time
+                  {t.doctor.visitTimeLabel}
                 </label>
                 <input
                   id="visit-time-input"
@@ -552,38 +540,34 @@ export default function DoctorCaseReviewPage() {
                 />
               </div>
 
-              {/* Prescribed Medicine / Dosage */}
               <div>
                 <label
                   htmlFor="medicine-input"
                   className="block text-xs font-semibold text-[#1C1917] mb-1.5"
                 >
-                  Prescribed Medicine &amp; Dosage (Synced to Farmer /vet)
+                  {t.doctor.prescribedMedLabel}
                 </label>
                 <textarea
                   id="medicine-input"
                   rows={2}
                   value={prescribedMedicine}
                   onChange={(e) => setPrescribedMedicine(e.target.value)}
-                  placeholder="e.g. Meloxicam 15 ml IM + Enrofloxacin 10% (15 ml IM)"
                   className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-[#166534]"
                 />
               </div>
 
-              {/* Clinical Notes */}
               <div>
                 <label
                   htmlFor="doctor-notes-input"
                   className="block text-xs font-semibold text-[#1C1917] mb-1.5"
                 >
-                  Clinical Notes &amp; Biosecurity Instructions
+                  {t.doctor.clinicalNotesLabel}
                 </label>
                 <textarea
                   id="doctor-notes-input"
                   rows={3}
                   value={doctorNotes}
                   onChange={(e) => setDoctorNotes(e.target.value)}
-                  placeholder="Enter clinical observations, isolation instructions, or follow-up check timing..."
                   className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] focus:outline-none focus:border-[#166534]"
                 />
               </div>
@@ -593,9 +577,7 @@ export default function DoctorCaseReviewPage() {
                 disabled={submitting}
                 className="w-full rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-sm py-3 px-4 transition-colors cursor-pointer"
               >
-                {submitting
-                  ? 'Pushing Diagnosis & Rx...'
-                  : 'Confirm Diagnosis & Push to Farmer'}
+                {submitting ? t.common.loading : t.doctor.confirmAndPushBtn}
               </button>
             </form>
           </div>

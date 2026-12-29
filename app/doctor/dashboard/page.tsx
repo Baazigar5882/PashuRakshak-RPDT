@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import DoctorShell from '@/components/DoctorShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { Animal, HealthScan, VisitStatus } from '@/lib/mockStore';
 
@@ -48,6 +49,7 @@ function getVisitStatusBadge(status: VisitStatus): string {
 }
 
 export default function DoctorDashboardPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<DoctorCasesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -112,22 +114,19 @@ export default function DoctorDashboardPage() {
         <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#D6D3D1] pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Veterinary Triage Queue
+              {t.doctor.queueLabel}
             </p>
             <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
-              Dr. S. Kulkarni — Case Queue
+              {t.doctor.title}
             </h1>
-            <p className="text-xs text-stone-600 mt-1">
-              Review escalated farm scans, confirm diagnoses, and push treatment
-              prescriptions directly to dairy farmers.
-            </p>
+            <p className="text-xs text-stone-600 mt-1">{t.doctor.subtitle}</p>
           </div>
 
           <Link
             href="/doctor/alerts"
             className="self-start sm:self-auto inline-flex items-center justify-center rounded-md border border-[#991B1B] bg-red-50 hover:bg-red-100 text-[#991B1B] px-3.5 py-2 text-xs font-bold transition-colors"
           >
-            Outbreak Advisory Board →
+            {t.doctor.outbreakBoardBtn}
           </Link>
         </section>
 
@@ -138,49 +137,37 @@ export default function DoctorDashboardPage() {
         >
           <div className="bg-white border border-[#D6D3D1] border-l-4 border-l-[#991B1B] rounded-md p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              High Risk Cases
+              {t.doctor.kpiHighRisk}
             </p>
             <p className="mt-2 text-3xl font-bold text-[#991B1B] tabular-nums">
               {loading ? '—' : (data?.kpis.highRiskCount ?? 0)}
-            </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Immediate isolation priority
             </p>
           </div>
 
           <div className="bg-white border border-[#D6D3D1] border-l-4 border-l-[#B45309] rounded-md p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Pending Reviews
+              {t.doctor.kpiPendingReviews}
             </p>
             <p className="mt-2 text-3xl font-bold text-[#B45309] tabular-nums">
               {loading ? '—' : (data?.kpis.pendingReviewsCount ?? 0)}
-            </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Awaiting vet confirmation
             </p>
           </div>
 
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Scheduled Visits Today
+              {t.doctor.kpiScheduledVisits}
             </p>
             <p className="mt-2 text-3xl font-bold text-[#1C1917] tabular-nums">
               {loading ? '—' : (data?.kpis.scheduledVisitsTodayCount ?? 0)}
-            </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Kengeri Rural cluster
             </p>
           </div>
 
           <div className="bg-white border border-[#D6D3D1] border-l-4 border-l-[#166534] rounded-md p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Recovered / Cleared
+              {t.doctor.kpiRecovered}
             </p>
             <p className="mt-2 text-3xl font-bold text-[#166534] tabular-nums">
               {loading ? '—' : (data?.kpis.recoveredCount ?? 0)}
-            </p>
-            <p className="mt-1 text-xs text-stone-600">
-              Healthy herd baseline
             </p>
           </div>
         </section>
@@ -192,18 +179,18 @@ export default function DoctorDashboardPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by Tag #, suspected disease, species, or farm..."
+              placeholder={t.doctor.searchPlaceholder}
               className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] placeholder:text-stone-400 focus:outline-none focus:border-[#166534]"
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                { id: 'ALL', label: 'All Cases' },
-                { id: 'PENDING', label: 'Pending Review' },
-                { id: 'HIGH', label: 'HIGH Risk' },
-                { id: 'MEDIUM', label: 'MEDIUM Risk' },
-                { id: 'LOW', label: 'LOW Risk' },
+                { id: 'ALL', label: t.doctor.allCases },
+                { id: 'PENDING', label: t.doctor.pendingReview },
+                { id: 'HIGH', label: t.common.riskHigh },
+                { id: 'MEDIUM', label: t.common.riskMedium },
+                { id: 'LOW', label: t.common.riskLow },
               ] as const
             ).map((tab) => (
               <button
@@ -231,11 +218,11 @@ export default function DoctorDashboardPage() {
         {/* Case Queue Table (Desktop) + Cards (Mobile) */}
         {loading ? (
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-            Loading escalated farm cases...
+            {t.common.loading}
           </div>
         ) : filteredCases.length === 0 ? (
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-            No cases match the selected filter.
+            —
           </div>
         ) : (
           <>
@@ -244,14 +231,16 @@ export default function DoctorDashboardPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#D6D3D1] bg-[#EAE8E1]/60 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    <th className="py-3 px-4">Tag # &amp; Species</th>
-                    <th className="py-3 px-4">Farm</th>
-                    <th className="py-3 px-4">Suspected Disease</th>
-                    <th className="py-3 px-4">Temp (°F)</th>
-                    <th className="py-3 px-4">Activity</th>
+                    <th className="py-3 px-4">{t.herd.colAnimal}</th>
+                    <th className="py-3 px-4">{t.nav.mobileFarms}</th>
+                    <th className="py-3 px-4">
+                      {t.diagnosis.suspectedCondition}
+                    </th>
+                    <th className="py-3 px-4">{t.scan.bodyTemp}</th>
+                    <th className="py-3 px-4">{t.herd.colActivity}</th>
                     <th className="py-3 px-4">Risk</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Review</th>
+                    <th className="py-3 px-4">{t.herd.colStatus}</th>
+                    <th className="py-3 px-4 text-right">{t.herd.colAction}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#D6D3D1] text-xs">
@@ -332,7 +321,7 @@ export default function DoctorDashboardPage() {
                           href={`/doctor/cases/${c.id}`}
                           className="inline-block rounded-md bg-[#166534] hover:bg-[#14532D] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
                         >
-                          Review →
+                          {t.doctor.reviewBtn}
                         </Link>
                       </td>
                     </tr>
@@ -379,7 +368,7 @@ export default function DoctorDashboardPage() {
 
                   <div className="mt-2 flex items-center justify-between text-xs tabular-nums">
                     <span className="text-stone-700 font-medium">
-                      {c.tempF.toFixed(1)}°F • -{c.activityDropPct}% activity
+                      {c.tempF.toFixed(1)}°F • -{c.activityDropPct}%
                     </span>
                     <span
                       className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${getVisitStatusBadge(

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { Animal, AnimalStatus, HealthScan } from '@/lib/mockStore';
 
 interface AnimalDetailResponse {
@@ -25,6 +26,7 @@ function getStatusBadgeClasses(status: AnimalStatus): string {
 
 export default function AnimalProfilePage() {
   const params = useParams<{ tag: string }>();
+  const { t } = useLanguage();
   const tag = params?.tag ?? '';
 
   const [data, setData] = useState<AnimalDetailResponse | null>(null);
@@ -82,7 +84,7 @@ export default function AnimalProfilePage() {
       const json = (await res.json()) as { animal: Animal };
       setData((prev) => (prev ? { ...prev, animal: json.animal } : prev));
       setStatusBanner(
-        `Tag #${json.animal.tagNumber} status updated to ${json.animal.status} (${json.animal.stall}).`
+        `Tag #${json.animal.tagNumber} → ${json.animal.status} (${json.animal.stall}).`
       );
     } catch (err) {
       setError(
@@ -93,11 +95,17 @@ export default function AnimalProfilePage() {
     }
   }
 
+  function translateStatus(status: AnimalStatus): string {
+    if (status === 'Healthy') return t.common.statusHealthy;
+    if (status === 'At Risk') return t.common.statusAtRisk;
+    return t.common.statusIsolated;
+  }
+
   if (loading) {
     return (
       <AppShell>
         <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-600">
-          Loading animal profile...
+          {t.common.loading}
         </div>
       </AppShell>
     );
@@ -114,7 +122,7 @@ export default function AnimalProfilePage() {
             href="/herd"
             className="inline-block rounded-md bg-[#166534] text-white text-xs font-semibold px-3 py-2"
           >
-            Back to Herd Registry
+            {t.common.back}
           </Link>
         </div>
       </AppShell>
@@ -132,11 +140,11 @@ export default function AnimalProfilePage() {
           <div>
             <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
               <Link href="/dashboard" className="hover:text-[#1C1917] font-medium">
-                Dashboard
+                {t.nav.dashboard}
               </Link>
               <span>/</span>
               <Link href="/herd" className="hover:text-[#1C1917] font-medium">
-                Herd Registry
+                {t.herd.title}
               </Link>
               <span>/</span>
               <span className="text-[#1C1917] font-semibold">
@@ -155,7 +163,7 @@ export default function AnimalProfilePage() {
             href={`/scan?tag=${animal.tagNumber}`}
             className="self-start sm:self-auto rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-bold text-xs py-2.5 px-4 transition-colors"
           >
-            Run New Scan →
+            {t.herd.runNewScan}
           </Link>
         </div>
 
@@ -184,21 +192,21 @@ export default function AnimalProfilePage() {
             <div className="p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wide text-stone-500">
-                  Current Vitals &amp; Status
+                  {t.herd.colStatus}
                 </span>
                 <span
                   className={`rounded-md border px-2.5 py-1 text-xs font-semibold ${getStatusBadgeClasses(
                     animal.status
                   )}`}
                 >
-                  {animal.status}
+                  {translateStatus(animal.status)}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] p-3">
                   <p className="text-[11px] font-semibold uppercase text-stone-500">
-                    Body Temp
+                    {t.scan.bodyTemp}
                   </p>
                   <p
                     className={`text-xl font-bold tabular-nums mt-0.5 ${
@@ -215,7 +223,7 @@ export default function AnimalProfilePage() {
 
                 <div className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] p-3">
                   <p className="text-[11px] font-semibold uppercase text-stone-500">
-                    Activity Drop
+                    {t.scan.activityDrop}
                   </p>
                   <p className="text-xl font-bold text-[#1C1917] tabular-nums mt-0.5">
                     -{animal.activityDropPct}%
@@ -225,7 +233,7 @@ export default function AnimalProfilePage() {
 
               <div className="pt-3 border-t border-[#D6D3D1]">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-stone-600 mb-2">
-                  Update Health / Quarantine Status
+                  {t.herd.updateStatus}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {statuses.map((st) => {
@@ -242,7 +250,7 @@ export default function AnimalProfilePage() {
                             : 'bg-[#F4F4F0] text-[#1C1917] border-[#D6D3D1] hover:bg-stone-200/70'
                         }`}
                       >
-                        {st}
+                        {translateStatus(st)}
                       </button>
                     );
                   })}
@@ -254,18 +262,16 @@ export default function AnimalProfilePage() {
           {/* Right Column: Past Health Scan History */}
           <section className="bg-white border border-[#D6D3D1] rounded-md overflow-hidden h-fit">
             <div className="px-4 py-3 border-b border-[#D6D3D1] bg-[#EAE8E1]/50 flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
-                Past Health Scan History
-              </h3>
+              <h2 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">
+                {t.herd.pastScanHistory}
+              </h2>
               <span className="text-xs text-stone-600 font-semibold tabular-nums">
-                {scans.length} {scans.length === 1 ? 'scan' : 'scans'}
+                {scans.length}
               </span>
             </div>
 
             {scans.length === 0 ? (
-              <div className="p-4 text-xs text-stone-500">
-                No health scans recorded for Tag #{animal.tagNumber} yet.
-              </div>
+              <div className="p-4 text-xs text-stone-500">—</div>
             ) : (
               <div className="divide-y divide-[#D6D3D1]">
                 {scans.map((scan) => (
@@ -293,14 +299,14 @@ export default function AnimalProfilePage() {
                     </div>
                     <p className="text-xs text-stone-600 mt-1 tabular-nums">
                       {scan.tempF.toFixed(1)}°F • -{scan.activityDropPct}%
-                      activity
                       {scan.symptoms.length > 0
-                        ? ` • ${scan.symptoms.join(', ')}`
+                        ? ` • ${scan.symptoms
+                            .map((s) => t.scan.symptoms[s] ?? s)
+                            .join(', ')}`
                         : ''}
                     </p>
                     <p className="text-[11px] text-[#166534] font-semibold mt-1.5 tabular-nums">
-                      {new Date(scan.createdAt).toLocaleString('en-IN')} • Open
-                      Quarantine Plan →
+                      {new Date(scan.createdAt).toLocaleString('en-IN')} →
                     </p>
                   </Link>
                 ))}

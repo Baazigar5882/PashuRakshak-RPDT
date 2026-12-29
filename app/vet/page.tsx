@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { Animal, TreatmentTask } from '@/lib/mockStore';
 
@@ -58,17 +59,15 @@ function formatDueTime(isoString: string): string {
 }
 
 export default function VetPage() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<VetTab>('cases');
   const [treatments, setTreatments] = useState<TreatmentTask[]>([]);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmationBanner, setConfirmationBanner] = useState('');
-
-  // Case Summary Preview Modal
   const [showSummaryModal, setShowSummaryModal] = useState(false);
 
-  // Add reminder form state
   const [showAddTask, setShowAddTask] = useState(false);
   const [newTagNumber, setNewTagNumber] = useState('104');
   const [newTitle, setNewTitle] = useState('');
@@ -77,7 +76,6 @@ export default function VetPage() {
   const [newPriority, setNewPriority] = useState<ContagionRisk>('MEDIUM');
   const [savingTask, setSavingTask] = useState(false);
 
-  // Vaccination schedule state
   const [vaccines, setVaccines] = useState<VaccineScheduleItem[]>(
     INITIAL_VACCINE_SCHEDULE
   );
@@ -123,12 +121,12 @@ export default function VetPage() {
       if (!res.ok) throw new Error('Failed to update task.');
       const json = (await res.json()) as { treatment: TreatmentTask };
       setTreatments((prev) =>
-        prev.map((t) => (t.id === task.id ? json.treatment : t))
+        prev.map((item) => (item.id === task.id ? json.treatment : item))
       );
       setConfirmationBanner(
-        `Task "${json.treatment.title}" marked as ${
-          json.treatment.isCompleted ? 'completed' : 'pending'
-        }.`
+        `${json.treatment.title} (${
+          json.treatment.isCompleted ? '✓' : 'Pending'
+        })`
       );
     } catch (err) {
       setError(
@@ -155,7 +153,7 @@ export default function VetPage() {
       });
       if (!res.ok) throw new Error('Failed to add reminder task.');
       setConfirmationBanner(
-        `Added reminder for Tag #${newTagNumber.trim().replace(/^#/, '')}: ${newTitle.trim()}`
+        `Tag #${newTagNumber.trim().replace(/^#/, '')}: ${newTitle.trim()}`
       );
       setNewTitle('');
       setShowAddTask(false);
@@ -177,17 +175,17 @@ export default function VetPage() {
       )
     );
     setConfirmationBanner(
-      `${item.vaccineName} marked as ${
-        nextState ? 'Vaccinated' : 'Pending'
-      }.`
+      `${item.vaccineName}: ${nextState ? t.vet.markedVaccinated : 'Pending'}`
     );
   }
 
   const stallMap = new Map(animals.map((a) => [a.tagNumber, a.stall]));
   const activeCaseTasks = treatments.filter(
-    (t) => t.taskType !== 'Vaccination'
+    (item) => item.taskType !== 'Vaccination'
   );
-  const completedCount = activeCaseTasks.filter((t) => t.isCompleted).length;
+  const completedCount = activeCaseTasks.filter(
+    (item) => item.isCompleted
+  ).length;
   const progressPct =
     activeCaseTasks.length > 0
       ? Math.round((completedCount / activeCaseTasks.length) * 100)
@@ -202,20 +200,17 @@ export default function VetPage() {
         <div className="border-b border-[#D6D3D1] pb-4">
           <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
             <Link href="/dashboard" className="hover:text-[#1C1917] font-medium">
-              Dashboard
+              {t.nav.dashboard}
             </Link>
             <span>/</span>
             <span className="text-[#1C1917] font-semibold">
-              Vet &amp; Treatments
+              {t.nav.vetTreatments}
             </span>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">
-            Vet Consultation &amp; Treatment Log
+            {t.vet.title}
           </h1>
-          <p className="text-xs text-stone-600 mt-0.5">
-            Coordinate veterinary visits, doses, shed disinfection, and herd
-            vaccinations.
-          </p>
+          <p className="text-xs text-stone-600 mt-0.5">{t.vet.subtitle}</p>
         </div>
 
         {confirmationBanner && (
@@ -233,10 +228,10 @@ export default function VetPage() {
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Assigned Vet Officer
+                  {t.vet.assignedVetOfficer}
                 </h2>
                 <span className="rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-[#166534]">
-                  On Call
+                  {t.vet.onCall}
                 </span>
               </div>
 
@@ -258,7 +253,7 @@ export default function VetPage() {
                     Govt. Vet Officer • Kengeri
                   </p>
                   <p className="text-[11px] font-semibold text-[#B45309] mt-1">
-                    Visit: Today at 4:30 PM
+                    Today, 4:30 PM
                   </p>
                 </div>
               </div>
@@ -268,19 +263,19 @@ export default function VetPage() {
                   type="button"
                   onClick={() =>
                     setConfirmationBanner(
-                      'Initiating voice call to Dr. S. Kulkarni (+91 98450-77112)...'
+                      'Calling Dr. S. Kulkarni (+91 98450-77112)...'
                     )
                   }
                   className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] hover:bg-stone-200/70 py-2 px-3 text-xs font-bold text-[#1C1917] transition-colors cursor-pointer"
                 >
-                  Voice Call (+91 98450-77112)
+                  {t.vet.voiceCall}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowSummaryModal(true)}
                   className="w-full rounded-md bg-[#166534] hover:bg-[#14532D] py-2 px-3 text-xs font-bold text-white transition-colors cursor-pointer"
                 >
-                  Send Case Summary
+                  {t.vet.sendCaseSummary}
                 </button>
               </div>
             </section>
@@ -299,7 +294,7 @@ export default function VetPage() {
                     : 'bg-white text-[#1C1917] border-[#D6D3D1] hover:bg-[#F4F4F0]'
                 }`}
               >
-                Active Cases &amp; Treatments
+                {t.vet.tabActiveCases}
               </button>
               <button
                 type="button"
@@ -310,7 +305,7 @@ export default function VetPage() {
                     : 'bg-white text-[#1C1917] border-[#D6D3D1] hover:bg-[#F4F4F0]'
                 }`}
               >
-                Vaccination Schedule
+                {t.vet.tabVaccinations}
               </button>
             </div>
 
@@ -327,11 +322,11 @@ export default function VetPage() {
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                        Treatment &amp; Disinfection Checklist
+                        {t.vet.checklistTitle}
                       </h2>
                       <p className="text-xs font-semibold text-[#1C1917] tabular-nums mt-0.5">
-                        {completedCount} of {activeCaseTasks.length} completed (
-                        {progressPct}%)
+                        {completedCount} / {activeCaseTasks.length}{' '}
+                        {t.vet.completedLabel} ({progressPct}%)
                       </p>
                     </div>
                     <button
@@ -339,7 +334,7 @@ export default function VetPage() {
                       onClick={() => setShowAddTask((v) => !v)}
                       className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-3 py-1.5 text-xs font-bold text-[#1C1917] cursor-pointer"
                     >
-                      {showAddTask ? 'Cancel' : '+ Add Reminder'}
+                      {showAddTask ? t.common.cancel : t.vet.addReminder}
                     </button>
                   </div>
 
@@ -410,7 +405,7 @@ export default function VetPage() {
 
                     <div>
                       <label className="block text-[10px] font-bold uppercase text-stone-600 mb-1">
-                        Task / Dose / Disinfection Reminder
+                        Task
                       </label>
                       <input
                         type="text"
@@ -427,19 +422,17 @@ export default function VetPage() {
                       disabled={savingTask}
                       className="w-full rounded-md bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold py-2 cursor-pointer"
                     >
-                      {savingTask ? 'Adding...' : 'Save Reminder Task'}
+                      {savingTask ? t.common.loading : t.common.save}
                     </button>
                   </form>
                 )}
 
                 {loading ? (
                   <div className="p-4 text-xs text-stone-500">
-                    Loading treatment tasks...
+                    {t.common.loading}
                   </div>
                 ) : activeCaseTasks.length === 0 ? (
-                  <div className="p-4 text-xs text-stone-500">
-                    No active treatment tasks.
-                  </div>
+                  <div className="p-4 text-xs text-stone-500">—</div>
                 ) : (
                   <div className="divide-y divide-[#D6D3D1]">
                     {activeCaseTasks.map((task) => {
@@ -490,7 +483,7 @@ export default function VetPage() {
                                 {stallLabel}
                               </span>
                               <span className="inline-flex items-center rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2 py-0.5 text-[10px] font-semibold text-stone-700 tabular-nums">
-                                {formatDueTime(task.dueDate)}
+                                {task.visitTime || formatDueTime(task.dueDate)}
                               </span>
                               <span className="text-[11px] text-stone-500">
                                 {task.taskType} • {task.assignedVet}
@@ -516,11 +509,11 @@ export default function VetPage() {
               <section className="bg-white border border-[#D6D3D1] rounded-md overflow-hidden">
                 <div className="px-4 py-3 border-b border-[#D6D3D1] bg-[#EAE8E1]/50 flex items-center justify-between">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    Herd Vaccination Schedule
+                    {t.vet.tabVaccinations}
                   </h2>
                   <span className="text-xs font-semibold text-stone-600 tabular-nums">
                     {vaccines.filter((v) => v.isVaccinated).length}/
-                    {vaccines.length} Done
+                    {vaccines.length}
                   </span>
                 </div>
 
@@ -551,8 +544,8 @@ export default function VetPage() {
                             }`}
                           >
                             {vac.isVaccinated
-                              ? 'Vaccinated'
-                              : `Due ${vac.dueDate}`}
+                              ? t.vet.markedVaccinated
+                              : vac.dueDate}
                           </span>
                         </div>
                         <p className="text-[11px] text-stone-600">
@@ -573,8 +566,8 @@ export default function VetPage() {
                         }`}
                       >
                         {vac.isVaccinated
-                          ? '✓ Marked Vaccinated'
-                          : 'Mark Vaccinated'}
+                          ? t.vet.markedVaccinated
+                          : t.vet.markVaccinated}
                       </button>
                     </div>
                   ))}
@@ -597,13 +590,13 @@ export default function VetPage() {
             <div className="flex items-center justify-between border-b border-[#D6D3D1] pb-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Veterinary Dispatch Preview
+                  {t.vet.sendCaseSummary}
                 </p>
                 <h2
                   id="case-summary-title"
                   className="text-sm font-bold text-[#1C1917]"
                 >
-                  Case Summary for Dr. S. Kulkarni
+                  {t.vet.caseSummaryTitle}
                 </h2>
               </div>
               <button
@@ -611,16 +604,14 @@ export default function VetPage() {
                 onClick={() => setShowSummaryModal(false)}
                 className="text-xs font-semibold text-stone-500 hover:text-[#1C1917] cursor-pointer"
               >
-                Close ✕
+                {t.common.close} ✕
               </button>
             </div>
 
             <div className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] p-3.5 space-y-2.5 text-xs">
               <div className="flex justify-between font-semibold text-[#1C1917] border-b border-[#D6D3D1] pb-2">
                 <span>Ramesh Dairy Farm (Kengeri Rural)</span>
-                <span className="tabular-nums">
-                  {flaggedAnimals.length} Flagged Animals
-                </span>
+                <span className="tabular-nums">{flaggedAnimals.length}</span>
               </div>
 
               {flaggedAnimals.map((a) => (
@@ -642,14 +633,6 @@ export default function VetPage() {
                   </span>
                 </div>
               ))}
-
-              <div className="pt-2 border-t border-[#D6D3D1] text-stone-600 tabular-nums">
-                Pending Treatment Tasks:{' '}
-                <strong className="text-[#1C1917]">
-                  {activeCaseTasks.length - completedCount}
-                </strong>{' '}
-                • Village Outbreak Alert: Lumpy Skin (&lt; 5 km)
-              </div>
             </div>
 
             <div className="flex items-center gap-2.5">
@@ -658,21 +641,19 @@ export default function VetPage() {
                 onClick={() => setShowSummaryModal(false)}
                 className="flex-1 rounded-md border border-[#D6D3D1] bg-white py-2.5 text-xs font-semibold text-[#1C1917] cursor-pointer"
               >
-                Cancel
+                {t.common.cancel}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setShowSummaryModal(false);
                   setConfirmationBanner(
-                    `Case summary (${flaggedAnimals.length} flagged animals, ${
-                      activeCaseTasks.length - completedCount
-                    } pending tasks) dispatched to Dr. S. Kulkarni.`
+                    `Report dispatched to Dr. S. Kulkarni (${flaggedAnimals.length} cases).`
                   );
                 }}
                 className="flex-1 rounded-md bg-[#166534] hover:bg-[#14532D] py-2.5 text-xs font-bold text-white cursor-pointer"
               >
-                Confirm &amp; Send Report
+                {t.vet.confirmSendReport}
               </button>
             </div>
           </div>

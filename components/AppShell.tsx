@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/components/LanguageContext';
+import type { Language } from '@/lib/i18n';
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -10,96 +12,10 @@ export interface AppShellProps {
   alertCount?: number;
 }
 
-interface NavItem {
-  label: string;
-  mobileLabel: string;
-  href: string;
-  showAlertBadge?: boolean;
-  icon: (active: boolean) => React.ReactNode;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  {
-    label: 'Dashboard',
-    mobileLabel: 'Home',
-    href: '/dashboard',
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: 'Symptom Scanner',
-    mobileLabel: 'Scan',
-    href: '/scan',
-    showAlertBadge: true,
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M4 7V5a1 1 0 011-1h2M20 7V5a1 1 0 00-1-1h-2M4 17v2a1 1 0 001 1h2M20 17v2a1 1 0 01-1 1h-2M7 12h10"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: 'Herd Registry',
-    mobileLabel: 'Herd',
-    href: '/herd',
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M4 6h16M4 12h16M4 18h10"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: 'Vet & Treatments',
-    mobileLabel: 'Vet',
-    href: '/vet',
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 5v14M5 12h14"
-        />
-      </svg>
-    ),
-  },
+const LANG_OPTIONS: { id: Language; short: string }[] = [
+  { id: 'en', short: 'EN' },
+  { id: 'kn', short: 'ಕನ್ನಡ' },
+  { id: 'hi', short: 'हिन्दी' },
 ];
 
 export function AppShell({
@@ -108,6 +24,7 @@ export function AppShell({
   alertCount,
 }: AppShellProps) {
   const pathname = usePathname();
+  const { lang, setLang, t } = useLanguage();
   const [liveAlertCount, setLiveAlertCount] = useState<number>(
     alertCount ?? 2
   );
@@ -120,13 +37,11 @@ export function AppShell({
     let active = true;
     fetch('/api/herd', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then(
-        (json: { summary?: { atRisk?: number; isolated?: number } } | null) => {
-          if (active && json?.summary) {
-            setLiveAlertCount(json.summary.atRisk ?? 0);
-          }
+      .then((json: { summary?: { atRisk?: number } } | null) => {
+        if (active && json?.summary) {
+          setLiveAlertCount(json.summary.atRisk ?? 0);
         }
-      )
+      })
       .catch(() => {
         // Keep fallback count silently
       });
@@ -134,6 +49,93 @@ export function AppShell({
       active = false;
     };
   }, [alertCount, pathname]);
+
+  const navItems = [
+    {
+      label: t.nav.dashboard,
+      mobileLabel: t.nav.mobileHome,
+      href: '/dashboard',
+      showAlertBadge: false,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: t.nav.symptomScanner,
+      mobileLabel: t.nav.mobileScan,
+      href: '/scan',
+      showAlertBadge: true,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4 7V5a1 1 0 011-1h2M20 7V5a1 1 0 00-1-1h-2M4 17v2a1 1 0 001 1h2M20 17v2a1 1 0 01-1 1h-2M7 12h10"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: t.nav.herdRegistry,
+      mobileLabel: t.nav.mobileHerd,
+      href: '/herd',
+      showAlertBadge: false,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4 6h16M4 12h16M4 18h10"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: t.nav.vetTreatments,
+      mobileLabel: t.nav.mobileVet,
+      href: '/vet',
+      showAlertBadge: false,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 5v14M5 12h14"
+          />
+        </svg>
+      ),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-[#F4F4F0] text-[#1C1917]">
@@ -148,7 +150,7 @@ export function AppShell({
               </span>
               <div>
                 <h1 className="text-base font-bold tracking-tight text-[#1C1917] leading-none">
-                  PashuRakshak
+                  {t.common.appName}
                 </h1>
                 <p className="text-[11px] text-stone-500 mt-1">
                   Herd Biosecurity Portal
@@ -169,10 +171,10 @@ export function AppShell({
           {/* Sidebar Navigation */}
           <div className="flex-1 py-4">
             <p className="px-5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-              Operations
+              {t.nav.operations}
             </p>
             <nav aria-label="Sidebar navigation" className="space-y-1">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const isActive =
                   pathname === item.href ||
                   (item.href !== '/dashboard' && pathname.startsWith(item.href));
@@ -212,43 +214,75 @@ export function AppShell({
             </nav>
           </div>
 
-          {/* Local Sync Status Footer */}
-          <div className="p-4 border-t border-[#D6D3D1] space-y-2">
+          {/* Language Switcher & Sync Status Footer */}
+          <div className="p-4 border-t border-[#D6D3D1] space-y-2.5">
+            <div className="grid grid-cols-3 gap-1 rounded-md border border-[#D6D3D1] bg-white p-1">
+              {LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLang(opt.id)}
+                  className={`rounded py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    lang === opt.id
+                      ? 'bg-[#166534] text-white'
+                      : 'text-stone-600 hover:bg-[#F4F4F0]'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
+
             <div className="flex items-center justify-between rounded-md border border-[#D6D3D1] bg-white px-3 py-2 text-xs">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-sm bg-[#166534]" />
                 <span className="font-medium text-[#1C1917]">
-                  Offline Ready
+                  {t.common.offlineReady}
                 </span>
               </div>
-              <span className="text-[11px] text-stone-500">Synced</span>
+              <span className="text-[11px] text-stone-500">
+                {t.common.synced}
+              </span>
             </div>
+
             <Link
               href="/login"
               className="block text-center rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] py-1.5 text-xs font-medium text-stone-600 transition-colors"
             >
-              Switch Farm / Sign Out
+              {t.nav.switchFarmSignOut}
             </Link>
           </div>
         </aside>
 
         {/* Mobile Compact Top Header */}
-        <header className="md:hidden sticky top-0 z-20 bg-white border-b border-[#D6D3D1] px-4 py-3 flex items-center justify-between gap-2">
-          <div className="min-w-0 flex items-center gap-2.5">
+        <header className="md:hidden sticky top-0 z-20 bg-white border-b border-[#D6D3D1] px-4 py-2.5 flex items-center justify-between gap-2">
+          <div className="min-w-0 flex items-center gap-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#166534] text-white text-xs font-bold">
               PR
             </span>
             <div className="min-w-0">
               <h1 className="text-sm font-bold tracking-tight text-[#1C1917] truncate leading-tight">
-                PashuRakshak
+                {t.common.appName}
               </h1>
               <p className="text-[11px] text-stone-600 truncate">{farmName}</p>
             </div>
           </div>
 
-          <div className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-1 text-[11px] font-medium text-[#1C1917]">
-            <span className="h-2 w-2 rounded-sm bg-[#166534]" />
-            <span>Offline Ready</span>
+          <div className="flex items-center gap-1 rounded-md border border-[#D6D3D1] bg-[#F4F4F0] p-0.5">
+            {LANG_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setLang(opt.id)}
+                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                  lang === opt.id
+                    ? 'bg-[#166534] text-white'
+                    : 'text-stone-600'
+                }`}
+              >
+                {opt.short}
+              </button>
+            ))}
           </div>
         </header>
 
@@ -258,14 +292,14 @@ export function AppShell({
           <div className="bg-white border-b border-[#D6D3D1] px-4 py-2 md:px-8 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-600">
             <div className="flex items-center gap-2 tabular-nums">
               <span className="font-semibold text-[#1C1917]">
-                28°C • Moderate Humidity
+                {t.nav.weatherLabel}
               </span>
               <span className="text-stone-300">|</span>
-              <span>Kengeri Rural Weather</span>
+              <span>{t.nav.weatherLocation}</span>
             </div>
             <div className="flex items-center gap-2 tabular-nums">
               <span className="h-1.5 w-1.5 rounded-sm bg-[#166534]" />
-              <span>Last sensor sync: 2 mins ago</span>
+              <span>{t.nav.lastSensorSync}</span>
             </div>
           </div>
 
@@ -279,7 +313,7 @@ export function AppShell({
           aria-label="Mobile navigation"
           className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#D6D3D1] grid grid-cols-4"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href !== '/dashboard' && pathname.startsWith(item.href));
@@ -295,7 +329,9 @@ export function AppShell({
                 }`}
               >
                 {item.icon(isActive)}
-                <span className="mt-1">{item.mobileLabel}</span>
+                <span className="mt-1 truncate max-w-[72px]">
+                  {item.mobileLabel}
+                </span>
                 {item.showAlertBadge && liveAlertCount > 0 && (
                   <span className="absolute top-1.5 right-4 rounded bg-[#B45309] px-1 text-[9px] font-bold text-white tabular-nums">
                     {liveAlertCount}

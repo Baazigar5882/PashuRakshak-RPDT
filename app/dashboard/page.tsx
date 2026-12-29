@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { Animal, AnimalStatus, FarmProfile } from '@/lib/mockStore';
 
 interface HerdApiResponse {
@@ -29,7 +30,6 @@ function getStatusBadgeClasses(status: AnimalStatus): string {
 }
 
 function TempSparkBar({ tempF }: { tempF: number }) {
-  // Scale 99°F to 106°F; 101.5°F baseline sits at ~36%
   const pct = Math.max(8, Math.min(100, ((tempF - 99) / 7) * 100));
   const baselinePct = ((101.5 - 99) / 7) * 100;
   const barColor =
@@ -62,6 +62,7 @@ function TempSparkBar({ tempF }: { tempF: number }) {
 }
 
 export default function DashboardPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<HerdApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -95,6 +96,12 @@ export default function DashboardPage() {
 
   const alerts = (data?.animals ?? []).filter((a) => a.status !== 'Healthy');
 
+  function translateStatus(status: AnimalStatus): string {
+    if (status === 'Healthy') return t.common.statusHealthy;
+    if (status === 'At Risk') return t.common.statusAtRisk;
+    return t.common.statusIsolated;
+  }
+
   return (
     <AppShell
       farmName={data?.farmProfile.name ?? 'Ramesh Dairy Farm'}
@@ -105,14 +112,14 @@ export default function DashboardPage() {
         <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D6D3D1] pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Farm Operations Overview
+              {t.dashboard.overviewLabel}
             </p>
             <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
-              Namaste, Ramesh
+              {t.dashboard.greeting}
             </h1>
             <p className="text-xs text-stone-600 mt-1 tabular-nums">
-              {data?.farmProfile.village ?? 'Kengeri Rural, Bengaluru'} • Herd
-              Size: {data?.summary.total ?? 6} Tagged Cattle
+              {data?.farmProfile.village ?? 'Kengeri Rural, Bengaluru'} •{' '}
+              {data?.summary.total ?? 6}
             </p>
           </div>
 
@@ -120,7 +127,7 @@ export default function DashboardPage() {
             href="/scan"
             className="inline-flex items-center justify-center gap-2 rounded-md bg-[#166534] hover:bg-[#14532D] text-white px-4 py-2.5 text-sm font-semibold transition-colors"
           >
-            <span>Check Sick Animal / Symptom Scanner</span>
+            <span>{t.dashboard.checkSickAnimal}</span>
             <span aria-hidden="true">→</span>
           </Link>
         </section>
@@ -135,10 +142,9 @@ export default function DashboardPage() {
           </span>
           <div className="text-xs leading-relaxed text-[#1C1917]">
             <span className="font-bold text-[#991B1B]">
-              Village Outbreak Alert:
+              {t.dashboard.outbreakAlertTitle}
             </span>{' '}
-            Lumpy Skin reported within 5 km. Keep isolation sheds screened and
-            monitor cattle fever daily.
+            {t.dashboard.outbreakAlertBody}
           </div>
         </section>
 
@@ -150,7 +156,7 @@ export default function DashboardPage() {
           <div className="bg-white border border-[#D6D3D1] hover:border-stone-400 transition-colors rounded-md p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Healthy
+                {t.dashboard.healthy}
               </p>
               <span className="h-2.5 w-2.5 rounded-sm bg-[#166534]" />
             </div>
@@ -158,14 +164,14 @@ export default function DashboardPage() {
               {loading ? '—' : (data?.summary.healthy ?? 0)}
             </p>
             <p className="mt-1 text-xs text-stone-600">
-              Normal body temp &amp; activity
+              {t.dashboard.healthySub}
             </p>
           </div>
 
           <div className="bg-white border border-[#D6D3D1] hover:border-stone-400 transition-colors rounded-md p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                At Risk
+                {t.dashboard.atRisk}
               </p>
               <span className="h-2.5 w-2.5 rounded-sm bg-[#B45309]" />
             </div>
@@ -173,14 +179,14 @@ export default function DashboardPage() {
               {loading ? '—' : (data?.summary.atRisk ?? 0)}
             </p>
             <p className="mt-1 text-xs text-stone-600">
-              Requires symptom scan &amp; triage
+              {t.dashboard.atRiskSub}
             </p>
           </div>
 
           <div className="bg-white border border-[#D6D3D1] hover:border-stone-400 transition-colors rounded-md p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Isolated
+                {t.dashboard.isolated}
               </p>
               <span className="h-2.5 w-2.5 rounded-sm bg-[#991B1B]" />
             </div>
@@ -188,7 +194,7 @@ export default function DashboardPage() {
               {loading ? '—' : (data?.summary.isolated ?? 0)}
             </p>
             <p className="mt-1 text-xs text-stone-600">
-              Quarantined in Isolation Shed
+              {t.dashboard.isolatedSub}
             </p>
           </div>
         </section>
@@ -205,20 +211,20 @@ export default function DashboardPage() {
           <section className="lg:col-span-2 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Recent Sensor &amp; Health Alerts
+                {t.dashboard.recentAlerts}
               </h2>
               <span className="text-xs font-semibold text-stone-600 tabular-nums">
-                {loading ? '...' : `${alerts.length} Active`}
+                {loading ? '...' : `${alerts.length} ${t.dashboard.active}`}
               </span>
             </div>
 
             {loading ? (
               <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-                Loading herd sensor alerts...
+                {t.common.loading}
               </div>
             ) : alerts.length === 0 ? (
               <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-[#166534] font-medium">
-                All animals are currently healthy. No active sensor alerts.
+                {t.dashboard.healthySub}
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -256,7 +262,7 @@ export default function DashboardPage() {
                                 animal.status
                               )}`}
                             >
-                              {animal.status}
+                              {translateStatus(animal.status)}
                             </span>
                           </div>
 
@@ -277,10 +283,10 @@ export default function DashboardPage() {
                             <TempSparkBar tempF={animal.tempF} />
                             <span className="text-stone-300">|</span>
                             <span className="text-stone-700">
-                              -{animal.activityDropPct}% activity
+                              -{animal.activityDropPct}%
                             </span>
                             <span className="ml-auto text-[#166534] font-semibold">
-                              Open Scanner →
+                              {t.dashboard.openScanner}
                             </span>
                           </div>
                         </div>
@@ -297,7 +303,7 @@ export default function DashboardPage() {
             <section className="bg-white border border-[#D6D3D1] rounded-md overflow-hidden">
               <div className="px-4 py-3 border-b border-[#D6D3D1] bg-[#EAE8E1]/50">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Quick Operations
+                  {t.dashboard.quickOperations}
                 </h2>
               </div>
               <div className="p-4 space-y-2.5">
@@ -306,10 +312,10 @@ export default function DashboardPage() {
                   className="block rounded-md border border-[#D6D3D1] hover:border-stone-400 bg-[#F4F4F0] px-3.5 py-3 transition-colors"
                 >
                   <p className="text-sm font-bold text-[#1C1917]">
-                    Herd Directory
+                    {t.dashboard.herdDirectory}
                   </p>
                   <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
-                    Manage all {data?.summary.total ?? 6} tagged animals
+                    {data?.summary.total ?? 6} • {t.nav.herdRegistry}
                   </p>
                 </Link>
 
@@ -318,7 +324,7 @@ export default function DashboardPage() {
                   className="block rounded-md border border-[#D6D3D1] hover:border-stone-400 bg-[#F4F4F0] px-3.5 py-3 transition-colors"
                 >
                   <p className="text-sm font-bold text-[#1C1917]">
-                    Call Govt. Vet
+                    {t.dashboard.callGovtVet}
                   </p>
                   <p className="text-xs text-stone-600 mt-0.5">
                     Dr. S. Kulkarni • Kengeri Dispensary
@@ -329,12 +335,10 @@ export default function DashboardPage() {
 
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Shed Biosecurity Note
+                {t.dashboard.biosecurityNoteTitle}
               </h2>
               <p className="text-xs leading-relaxed text-stone-600">
-                Keep Isolation Shed footbaths refreshed with 4% sodium carbonate
-                and milk Stall A-2 / B-1 animals last until Dr. Kulkarni&apos;s
-                4:30 PM inspection.
+                {t.dashboard.biosecurityNoteBody}
               </p>
             </section>
           </aside>

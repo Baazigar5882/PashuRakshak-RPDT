@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { ContagionRisk } from '@/lib/diseaseEngine';
 import type { Animal, HealthScan } from '@/lib/mockStore';
 
@@ -40,6 +41,7 @@ function getRiskBadgeStyle(risk: ContagionRisk): {
 export default function DiagnosisDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { t } = useLanguage();
   const scanId = params?.id ?? '';
 
   const [data, setData] = useState<ScanDetailResponse | null>(null);
@@ -105,7 +107,7 @@ export default function DiagnosisDetailPage() {
       setData((prev) => (prev ? { ...prev, animal: json.animal } : prev));
       setIsolatedSuccess(true);
       setActionBanner(
-        `Tag #${json.animal.tagNumber} moved to Isolation Shed. Herd counts updated.`
+        `Tag #${json.animal.tagNumber} → Isolation Shed (${t.common.statusIsolated}).`
       );
     } catch (err) {
       setError(
@@ -120,20 +122,18 @@ export default function DiagnosisDetailPage() {
     if (!data) return;
     const { scan, animal } = data;
     const text = [
-      `PASHURAKSHAK VETERINARY FIELD SHEET (${scan.id})`,
-      `Farm: Ramesh Dairy Farm, Kengeri Rural`,
+      `${t.diagnosis.quarantinePlanBanner} (${scan.id})`,
       `Animal: Tag #${scan.tagNumber}${animal ? ` (${animal.name} - ${animal.breed}, ${animal.stall})` : ''}`,
-      `Suspected Condition: ${scan.result.suspectedDisease} (${scan.result.confidencePct}% confidence, ${scan.result.contagionRisk} RISK)`,
-      `Telemetry: ${scan.tempF.toFixed(1)}°F | -${scan.activityDropPct}% activity`,
-      `Symptoms: ${scan.symptoms.length ? scan.symptoms.join(', ') : 'None'}`,
-      `Protocol: ${scan.result.recommendedTreatment}`,
+      `${t.diagnosis.suspectedCondition}: ${scan.result.suspectedDisease} (${scan.result.confidencePct}%, ${scan.result.contagionRisk})`,
+      `Temp: ${scan.tempF.toFixed(1)}°F | -${scan.activityDropPct}%`,
+      `${t.diagnosis.recommendedProtocol}: ${scan.result.recommendedTreatment}`,
     ].join('\n');
 
     try {
       await navigator.clipboard.writeText(text);
-      setActionBanner('Field sheet summary copied to clipboard.');
+      setActionBanner('Copied.');
     } catch {
-      setActionBanner('Field summary prepared for sharing.');
+      setActionBanner('Summary prepared.');
     }
   }
 
@@ -168,7 +168,7 @@ export default function DiagnosisDetailPage() {
     return (
       <AppShell>
         <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-600">
-          Loading veterinary field sheet...
+          {t.common.loading}
         </div>
       </AppShell>
     );
@@ -185,7 +185,7 @@ export default function DiagnosisDetailPage() {
             href="/scan"
             className="inline-block rounded-md bg-[#166534] text-white text-xs font-semibold px-3 py-2"
           >
-            Back to Symptom Scanner
+            {t.common.back}
           </Link>
         </div>
       </AppShell>
@@ -195,6 +195,12 @@ export default function DiagnosisDetailPage() {
   const { scan, animal, nearbyAnimals } = data;
   const { result } = scan;
   const riskStyle = getRiskBadgeStyle(result.contagionRisk);
+  const translatedRisk =
+    result.contagionRisk === 'HIGH'
+      ? t.common.riskHigh
+      : result.contagionRisk === 'MEDIUM'
+      ? t.common.riskMedium
+      : t.common.riskLow;
 
   const tempPct = Math.max(
     5,
@@ -209,15 +215,15 @@ export default function DiagnosisDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs text-stone-500">
             <Link href="/dashboard" className="hover:text-[#1C1917] font-medium">
-              Dashboard
+              {t.nav.dashboard}
             </Link>
             <span>/</span>
             <Link href="/scan" className="hover:text-[#1C1917] font-medium">
-              Scanner
+              {t.nav.symptomScanner}
             </Link>
             <span>/</span>
             <span className="text-[#1C1917] font-semibold">
-              Field Sheet #{scan.tagNumber}
+              #{scan.tagNumber}
             </span>
           </div>
 
@@ -227,14 +233,14 @@ export default function DiagnosisDetailPage() {
               onClick={handleCopySummary}
               className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-2.5 py-1 text-xs font-semibold text-[#1C1917] transition-colors cursor-pointer"
             >
-              Copy Summary
+              {t.diagnosis.copySummary}
             </button>
             <button
               type="button"
               onClick={() => window.print()}
               className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] px-2.5 py-1 text-xs font-semibold text-[#1C1917] transition-colors cursor-pointer"
             >
-              Print Sheet
+              {t.diagnosis.printSheet}
             </button>
           </div>
         </div>
@@ -244,7 +250,7 @@ export default function DiagnosisDetailPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
-                EARLY DETECTION &amp; QUARANTINE PLAN
+                {t.diagnosis.quarantinePlanBanner}
               </span>
               <span className="text-stone-400">•</span>
               <span className="text-[11px] font-mono text-stone-600">
@@ -256,7 +262,7 @@ export default function DiagnosisDetailPage() {
               {animal ? ` • ${animal.name} (${animal.breed})` : ''}
             </h1>
             <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
-              Recorded {new Date(scan.createdAt).toLocaleString('en-IN')} •{' '}
+              {new Date(scan.createdAt).toLocaleString('en-IN')} •{' '}
               {animal?.stall ?? 'Farm Shed'}
             </p>
           </div>
@@ -264,7 +270,7 @@ export default function DiagnosisDetailPage() {
           <span
             className={`self-start sm:self-auto shrink-0 rounded-md border px-3 py-1.5 text-xs font-bold uppercase ${riskStyle.badge}`}
           >
-            {result.contagionRisk} CONTAGION RISK
+            {translatedRisk} {t.diagnosis.contagionRiskSuffix}
           </span>
         </section>
 
@@ -283,7 +289,7 @@ export default function DiagnosisDetailPage() {
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Suspected Condition
+                  {t.diagnosis.suspectedCondition}
                 </p>
                 <h2 className="text-xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
                   {result.suspectedDisease}
@@ -293,7 +299,9 @@ export default function DiagnosisDetailPage() {
               {/* Confidence Percentage Bar */}
               <div>
                 <div className="flex items-center justify-between text-xs font-semibold mb-1.5 tabular-nums">
-                  <span className="text-stone-600">Triage Confidence</span>
+                  <span className="text-stone-600">
+                    {t.diagnosis.triageConfidence}
+                  </span>
                   <span className="text-[#1C1917]">{result.confidencePct}%</span>
                 </div>
                 <div className="w-full h-2.5 bg-[#F4F4F0] rounded-sm border border-[#D6D3D1] overflow-hidden">
@@ -311,14 +319,12 @@ export default function DiagnosisDetailPage() {
               {/* Visual Temperature & Activity Gauge Bars */}
               <div className="pt-3 border-t border-[#D6D3D1] space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Telemetry Gauges
+                  {t.diagnosis.telemetryGauges}
                 </p>
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">
-                      Body Temperature (Baseline 101.5°F)
-                    </span>
+                    <span className="text-stone-600">{t.scan.bodyTemp}</span>
                     <span
                       className={`font-bold ${
                         scan.tempF >= 103.5
@@ -347,7 +353,7 @@ export default function DiagnosisDetailPage() {
 
                 <div>
                   <div className="flex justify-between text-xs font-medium mb-1 tabular-nums">
-                    <span className="text-stone-600">Activity Drop</span>
+                    <span className="text-stone-600">{t.scan.activityDrop}</span>
                     <span className="font-bold text-[#1C1917]">
                       -{scan.activityDropPct}%
                     </span>
@@ -380,11 +386,13 @@ export default function DiagnosisDetailPage() {
                 </div>
                 <div className="text-xs text-stone-600">
                   <span className="font-semibold text-[#1C1917]">
-                    Reported Symptoms:
+                    {t.diagnosis.reportedSymptoms}
                   </span>{' '}
                   {scan.symptoms.length > 0
-                    ? scan.symptoms.join(', ')
-                    : 'None reported'}
+                    ? scan.symptoms
+                        .map((s) => t.scan.symptoms[s] ?? s)
+                        .join(', ')
+                    : '—'}
                 </div>
               </div>
             </section>
@@ -392,7 +400,7 @@ export default function DiagnosisDetailPage() {
             {/* Recommended Treatment */}
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
-                Recommended Veterinary Protocol
+                {t.diagnosis.recommendedProtocol}
               </h3>
               <p className="text-xs leading-relaxed text-[#1C1917]">
                 {result.recommendedTreatment}
@@ -405,7 +413,7 @@ export default function DiagnosisDetailPage() {
             <section className="bg-white border border-[#D6D3D1] rounded-md p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Immediate Prevention &amp; Isolation Checklist
+                  {t.diagnosis.isolationChecklist}
                 </h3>
                 {animal && (
                   <span
@@ -417,7 +425,7 @@ export default function DiagnosisDetailPage() {
                         : 'bg-emerald-50 text-[#166534] border-emerald-300'
                     }`}
                   >
-                    Status: {animal.status}
+                    {animal.status}
                   </span>
                 )}
               </div>
@@ -463,17 +471,17 @@ export default function DiagnosisDetailPage() {
                 }`}
               >
                 {isolatedSuccess
-                  ? '✓ Animal Marked as Isolated (Isolation Shed)'
+                  ? t.diagnosis.markedIsolated
                   : isolating
-                  ? 'Updating Herd Status...'
-                  : 'Mark Animal as Isolated'}
+                  ? t.common.loading
+                  : t.diagnosis.markIsolated}
               </button>
             </section>
 
             {/* Nearby Stall Exposure Warning */}
             <section className="bg-amber-50 border border-[#B45309] border-l-4 border-l-[#B45309] rounded-md p-4 space-y-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
-                Nearby Stall Exposure Warning
+                {t.diagnosis.nearbyWarning}
               </h3>
               <p className="text-xs leading-relaxed text-[#1C1917]">
                 {result.exposedWarning}
@@ -503,7 +511,7 @@ export default function DiagnosisDetailPage() {
                 }
                 className="rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] text-[#1C1917] font-bold text-xs py-3 px-4 transition-colors cursor-pointer"
               >
-                Broadcast Alert to Local Farms
+                {t.diagnosis.broadcastAlert}
               </button>
 
               <button
@@ -513,8 +521,8 @@ export default function DiagnosisDetailPage() {
                 className="rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white font-bold text-xs py-3 px-4 transition-colors cursor-pointer"
               >
                 {bookingVet
-                  ? 'Sending Report & Booking Vet...'
-                  : 'Send Report & Book Vet'}
+                  ? t.common.loading
+                  : t.diagnosis.sendReportBookVet}
               </button>
             </section>
           </div>

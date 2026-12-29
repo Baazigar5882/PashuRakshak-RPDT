@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { Animal, AnimalStatus, FarmProfile } from '@/lib/mockStore';
 
 type FilterTab = 'All' | AnimalStatus;
@@ -58,6 +59,7 @@ function MiniTempBar({ tempF }: { tempF: number }) {
 }
 
 export default function HerdPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<HerdResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,7 +67,6 @@ export default function HerdPage() {
   const [filter, setFilter] = useState<FilterTab>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Modal state for + Register New Animal
   const [showModal, setShowModal] = useState(false);
   const [newTag, setNewTag] = useState('');
   const [newName, setNewName] = useState('');
@@ -135,7 +136,7 @@ export default function HerdPage() {
       setNewStall('Stall A-4');
       setNewImageFile('');
       setShowModal(false);
-      setBanner(`Registered Tag #${cleanTag} into the herd registry.`);
+      setBanner(`Tag #${cleanTag} registered.`);
       await fetchHerd();
     } catch (err) {
       setModalError(
@@ -144,6 +145,12 @@ export default function HerdPage() {
     } finally {
       setRegistering(false);
     }
+  }
+
+  function translateStatus(status: AnimalStatus): string {
+    if (status === 'Healthy') return t.common.statusHealthy;
+    if (status === 'At Risk') return t.common.statusAtRisk;
+    return t.common.statusIsolated;
   }
 
   const animals = data?.animals ?? [];
@@ -159,10 +166,22 @@ export default function HerdPage() {
   });
 
   const tabs: { id: FilterTab; label: string; count: number }[] = [
-    { id: 'All', label: 'All', count: data?.summary.total ?? 0 },
-    { id: 'Healthy', label: 'Healthy', count: data?.summary.healthy ?? 0 },
-    { id: 'At Risk', label: 'At Risk', count: data?.summary.atRisk ?? 0 },
-    { id: 'Isolated', label: 'Isolated', count: data?.summary.isolated ?? 0 },
+    { id: 'All', label: t.herd.filterAll, count: data?.summary.total ?? 0 },
+    {
+      id: 'Healthy',
+      label: t.herd.filterHealthy,
+      count: data?.summary.healthy ?? 0,
+    },
+    {
+      id: 'At Risk',
+      label: t.herd.filterAtRisk,
+      count: data?.summary.atRisk ?? 0,
+    },
+    {
+      id: 'Isolated',
+      label: t.herd.filterIsolated,
+      count: data?.summary.isolated ?? 0,
+    },
   ];
 
   return (
@@ -176,16 +195,18 @@ export default function HerdPage() {
           <div>
             <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
               <Link href="/dashboard" className="hover:text-[#1C1917] font-medium">
-                Dashboard
+                {t.nav.dashboard}
               </Link>
               <span>/</span>
-              <span className="text-[#1C1917] font-semibold">Herd Registry</span>
+              <span className="text-[#1C1917] font-semibold">
+                {t.herd.title}
+              </span>
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">
-              Herd Registry
+              {t.herd.title}
             </h1>
             <p className="text-xs text-stone-600 tabular-nums mt-0.5">
-              {data?.summary.total ?? 0} tagged animals •{' '}
+              {data?.summary.total ?? 0} •{' '}
               {data?.farmProfile.village ?? 'Kengeri Rural, Bengaluru'}
             </p>
           </div>
@@ -194,7 +215,7 @@ export default function HerdPage() {
             onClick={() => setShowModal(true)}
             className="self-start sm:self-auto shrink-0 rounded-md bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold px-4 py-2.5 transition-colors cursor-pointer"
           >
-            + Register New Animal
+            {t.herd.registerNewAnimal}
           </button>
         </div>
 
@@ -214,7 +235,7 @@ export default function HerdPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by ear tag (e.g. 104, 112), name, or stall..."
+              placeholder={t.herd.searchPlaceholder}
               className="w-full rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-xs text-[#1C1917] placeholder:text-stone-400 focus:outline-none focus:border-[#166534]"
             />
           </div>
@@ -248,11 +269,11 @@ export default function HerdPage() {
 
         {loading ? (
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-            Loading herd directory...
+            {t.common.loading}
           </div>
         ) : filteredAnimals.length === 0 ? (
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-            No animals match the current filter.
+            —
           </div>
         ) : (
           <>
@@ -261,13 +282,13 @@ export default function HerdPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#D6D3D1] bg-[#EAE8E1]/60 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    <th className="py-3 px-4">Animal</th>
-                    <th className="py-3 px-4">Species / Breed</th>
-                    <th className="py-3 px-4">Stall</th>
-                    <th className="py-3 px-4">Temp (vs 101.5°F)</th>
-                    <th className="py-3 px-4">Activity</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Action</th>
+                    <th className="py-3 px-4">{t.herd.colAnimal}</th>
+                    <th className="py-3 px-4">{t.herd.colSpecies}</th>
+                    <th className="py-3 px-4">{t.herd.colStall}</th>
+                    <th className="py-3 px-4">{t.herd.colTemp}</th>
+                    <th className="py-3 px-4">{t.herd.colActivity}</th>
+                    <th className="py-3 px-4">{t.herd.colStatus}</th>
+                    <th className="py-3 px-4 text-right">{t.herd.colAction}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#D6D3D1] text-xs">
@@ -326,7 +347,7 @@ export default function HerdPage() {
                             animal.status
                           )}`}
                         >
-                          {animal.status}
+                          {translateStatus(animal.status)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -334,7 +355,7 @@ export default function HerdPage() {
                           href={`/herd/${animal.tagNumber}`}
                           className="inline-block rounded-md border border-[#D6D3D1] bg-[#F4F4F0] hover:bg-stone-200/70 px-3 py-1.5 text-xs font-semibold text-[#1C1917] transition-colors"
                         >
-                          Profile →
+                          {t.herd.profileBtn}
                         </Link>
                       </td>
                     </tr>
@@ -378,7 +399,7 @@ export default function HerdPage() {
                             animal.status
                           )}`}
                         >
-                          {animal.status}
+                          {translateStatus(animal.status)}
                         </span>
                       </div>
 
@@ -400,7 +421,7 @@ export default function HerdPage() {
                         </span>
                         <MiniTempBar tempF={animal.tempF} />
                         <span className="ml-auto text-[#166534] font-semibold">
-                          Profile →
+                          {t.herd.profileBtn}
                         </span>
                       </div>
                     </div>
@@ -426,14 +447,14 @@ export default function HerdPage() {
                 id="register-modal-title"
                 className="text-sm font-bold text-[#1C1917]"
               >
-                Register New Tagged Animal
+                {t.herd.registerNewAnimal}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
                 className="text-xs font-semibold text-stone-500 hover:text-[#1C1917] cursor-pointer"
               >
-                Close ✕
+                {t.common.close} ✕
               </button>
             </div>
 
@@ -441,7 +462,7 @@ export default function HerdPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
-                    Tag Number *
+                    Tag # *
                   </label>
                   <input
                     type="text"
@@ -454,7 +475,7 @@ export default function HerdPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
-                    Animal Name
+                    Name
                   </label>
                   <input
                     type="text"
@@ -468,7 +489,7 @@ export default function HerdPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
-                  Species / Breed *
+                  {t.herd.colSpecies} *
                 </label>
                 <input
                   type="text"
@@ -482,7 +503,7 @@ export default function HerdPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
-                  Stall Number *
+                  {t.herd.colStall} *
                 </label>
                 <input
                   type="text"
@@ -496,7 +517,7 @@ export default function HerdPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase text-stone-600 mb-1">
-                  Local Image Filename (in public/images/animals/)
+                  Image Filename (public/images/animals/)
                 </label>
                 <input
                   type="text"
@@ -519,14 +540,14 @@ export default function HerdPage() {
                   onClick={() => setShowModal(false)}
                   className="flex-1 rounded-md border border-[#D6D3D1] bg-white py-2.5 text-xs font-semibold text-[#1C1917] cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={registering}
                   className="flex-1 rounded-md bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 py-2.5 text-xs font-bold text-white cursor-pointer"
                 >
-                  {registering ? 'Saving...' : 'Save Animal'}
+                  {registering ? t.common.loading : t.common.save}
                 </button>
               </div>
             </form>

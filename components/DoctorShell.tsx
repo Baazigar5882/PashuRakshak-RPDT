@@ -3,102 +3,18 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/components/LanguageContext';
+import type { Language } from '@/lib/i18n';
 
 export interface DoctorShellProps {
   children: React.ReactNode;
   activeCaseCount?: number;
 }
 
-interface DoctorNavItem {
-  label: string;
-  mobileLabel: string;
-  href: string;
-  showCaseBadge?: boolean;
-  icon: (active: boolean) => React.ReactNode;
-}
-
-const DOCTOR_NAV_ITEMS: DoctorNavItem[] = [
-  {
-    label: 'Case Queue',
-    mobileLabel: 'Cases',
-    href: '/doctor/dashboard',
-    showCaseBadge: true,
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: 'Farms & Herds',
-    mobileLabel: 'Farms',
-    href: '/doctor/farms',
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: 'Prescriptions & Visits',
-    mobileLabel: 'Visits',
-    href: '/doctor/visits',
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: 'Outbreak Map / Alerts',
-    mobileLabel: 'Alerts',
-    href: '/doctor/alerts',
-    icon: (active) => (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={active ? 2.2 : 1.75}
-        className="h-5 w-5"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
-        />
-      </svg>
-    ),
-  },
+const LANG_OPTIONS: { id: Language; short: string }[] = [
+  { id: 'en', short: 'EN' },
+  { id: 'kn', short: 'ಕನ್ನಡ' },
+  { id: 'hi', short: 'हिन्दी' },
 ];
 
 export function DoctorShell({
@@ -106,6 +22,7 @@ export function DoctorShell({
   activeCaseCount,
 }: DoctorShellProps) {
   const pathname = usePathname();
+  const { lang, setLang, t } = useLanguage();
   const [liveCaseCount, setLiveCaseCount] = useState<number>(
     activeCaseCount ?? 2
   );
@@ -143,6 +60,93 @@ export function DoctorShell({
     };
   }, [activeCaseCount, pathname]);
 
+  const doctorNavItems = [
+    {
+      label: t.nav.caseQueue,
+      mobileLabel: t.nav.mobileCases,
+      href: '/doctor/dashboard',
+      showCaseBadge: true,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: t.nav.farmsHerds,
+      mobileLabel: t.nav.mobileFarms,
+      href: '/doctor/farms',
+      showCaseBadge: false,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: t.nav.prescriptionsVisits,
+      mobileLabel: t.nav.mobileVisits,
+      href: '/doctor/visits',
+      showCaseBadge: false,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+      ),
+    },
+    {
+      label: t.nav.outbreakAlerts,
+      mobileLabel: t.nav.mobileAlerts,
+      href: '/doctor/alerts',
+      showCaseBadge: false,
+      icon: (active: boolean) => (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 2.2 : 1.75}
+          className="h-5 w-5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+          />
+        </svg>
+      ),
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[#F4F4F0] text-[#1C1917]">
       <div className="max-w-6xl mx-auto min-h-screen flex flex-col md:flex-row">
@@ -156,10 +160,10 @@ export function DoctorShell({
               </span>
               <div>
                 <h1 className="text-sm font-bold tracking-tight text-[#1C1917] leading-tight">
-                  PashuRakshak
+                  {t.common.appName}
                 </h1>
                 <p className="text-[11px] font-semibold text-[#166534] mt-0.5">
-                  Vet Portal
+                  {t.nav.vetPortalLabel}
                 </p>
               </div>
             </div>
@@ -170,7 +174,7 @@ export function DoctorShell({
                   Dr. S. Kulkarni
                 </p>
                 <span className="rounded bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 text-[10px] font-bold text-[#166534]">
-                  Active
+                  {t.dashboard.active}
                 </span>
               </div>
               <p className="text-[11px] text-stone-600 mt-0.5">
@@ -182,10 +186,10 @@ export function DoctorShell({
           {/* Sidebar Navigation */}
           <div className="flex-1 py-4">
             <p className="px-5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-              Veterinary Command
+              {t.nav.vetCommand}
             </p>
             <nav aria-label="Doctor sidebar navigation" className="space-y-1">
-              {DOCTOR_NAV_ITEMS.map((item) => {
+              {doctorNavItems.map((item) => {
                 const isActive =
                   pathname === item.href ||
                   (item.href === '/doctor/dashboard' &&
@@ -226,8 +230,25 @@ export function DoctorShell({
             </nav>
           </div>
 
-          {/* Switch Role / Sign Out Footer */}
-          <div className="p-4 border-t border-[#D6D3D1] space-y-2">
+          {/* Language Switcher & Switch Role Footer */}
+          <div className="p-4 border-t border-[#D6D3D1] space-y-2.5">
+            <div className="grid grid-cols-3 gap-1 rounded-md border border-[#D6D3D1] bg-white p-1">
+              {LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLang(opt.id)}
+                  className={`rounded py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    lang === opt.id
+                      ? 'bg-[#166534] text-white'
+                      : 'text-stone-600 hover:bg-[#F4F4F0]'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
+
             <div className="flex items-center justify-between rounded-md border border-[#D6D3D1] bg-white px-3 py-2 text-xs">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-sm bg-[#166534]" />
@@ -235,26 +256,29 @@ export function DoctorShell({
                   Kengeri Dispensary
                 </span>
               </div>
-              <span className="text-[11px] text-stone-500">Live</span>
+              <span className="text-[11px] text-stone-500">
+                {t.common.synced}
+              </span>
             </div>
+
             <Link
               href="/login"
               className="block text-center rounded-md border border-[#D6D3D1] bg-white hover:bg-[#F4F4F0] py-1.5 text-xs font-medium text-stone-700 transition-colors"
             >
-              Switch Role / Sign Out
+              {t.nav.switchRoleSignOut}
             </Link>
           </div>
         </aside>
 
         {/* Mobile Compact Top Header */}
-        <header className="md:hidden sticky top-0 z-20 bg-white border-b border-[#D6D3D1] px-4 py-3 flex items-center justify-between gap-2">
-          <div className="min-w-0 flex items-center gap-2.5">
+        <header className="md:hidden sticky top-0 z-20 bg-white border-b border-[#D6D3D1] px-4 py-2.5 flex items-center justify-between gap-2">
+          <div className="min-w-0 flex items-center gap-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#166534] text-white text-xs font-bold">
               PR
             </span>
             <div className="min-w-0">
               <h1 className="text-sm font-bold tracking-tight text-[#1C1917] truncate leading-tight">
-                PashuRakshak — Vet Portal
+                {t.common.appName} — {t.nav.vetPortalLabel}
               </h1>
               <p className="text-[11px] text-stone-600 truncate">
                 Dr. S. Kulkarni • Kengeri
@@ -262,12 +286,30 @@ export function DoctorShell({
             </div>
           </div>
 
-          <Link
-            href="/login"
-            className="shrink-0 rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2.5 py-1 text-[11px] font-semibold text-[#1C1917]"
-          >
-            Switch Role
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 rounded-md border border-[#D6D3D1] bg-[#F4F4F0] p-0.5">
+              {LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLang(opt.id)}
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                    lang === opt.id
+                      ? 'bg-[#166534] text-white'
+                      : 'text-stone-600'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
+            <Link
+              href="/login"
+              className="shrink-0 rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2 py-1 text-[10px] font-semibold text-[#1C1917]"
+            >
+              {t.nav.switchRoleShort}
+            </Link>
+          </div>
         </header>
 
         {/* Main Workspace Column */}
@@ -276,14 +318,14 @@ export function DoctorShell({
           <div className="bg-white border-b border-[#D6D3D1] px-4 py-2 md:px-8 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-600">
             <div className="flex items-center gap-2 tabular-nums">
               <span className="font-semibold text-[#1C1917]">
-                Kengeri Veterinary Block
+                {t.nav.weatherLabel}
               </span>
               <span className="text-stone-300">|</span>
-              <span>28°C • 5 km Outbreak Watch Active</span>
+              <span>Kengeri Veterinary Block</span>
             </div>
             <div className="flex items-center gap-2 tabular-nums">
               <span className="h-1.5 w-1.5 rounded-sm bg-[#166534]" />
-              <span>Synced with Ramesh Dairy Farm</span>
+              <span>{t.nav.lastSensorSync}</span>
             </div>
           </div>
 
@@ -297,7 +339,7 @@ export function DoctorShell({
           aria-label="Doctor mobile navigation"
           className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#D6D3D1] grid grid-cols-4"
         >
-          {DOCTOR_NAV_ITEMS.map((item) => {
+          {doctorNavItems.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href === '/doctor/dashboard' &&
@@ -314,7 +356,9 @@ export function DoctorShell({
                 }`}
               >
                 {item.icon(isActive)}
-                <span className="mt-1">{item.mobileLabel}</span>
+                <span className="mt-1 truncate max-w-[72px]">
+                  {item.mobileLabel}
+                </span>
                 {item.showCaseBadge && liveCaseCount > 0 && (
                   <span className="absolute top-1.5 right-4 rounded bg-[#B45309] px-1 text-[9px] font-bold text-white tabular-nums">
                     {liveCaseCount}

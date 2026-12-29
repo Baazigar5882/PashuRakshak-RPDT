@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import DoctorShell from '@/components/DoctorShell';
+import { useLanguage } from '@/components/LanguageContext';
 import type { Animal, HealthScan, TreatmentTask } from '@/lib/mockStore';
 
 interface DoctorCasesResponse {
@@ -11,6 +12,7 @@ interface DoctorCasesResponse {
 }
 
 export default function DoctorVisitsPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<DoctorCasesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -47,16 +49,16 @@ export default function DoctorVisitsPage() {
         prev
           ? {
               ...prev,
-              treatments: prev.treatments.map((t) =>
-                t.id === task.id ? json.treatment : t
+              treatments: prev.treatments.map((item) =>
+                item.id === task.id ? json.treatment : item
               ),
             }
           : prev
       );
       setBanner(
-        `Updated "${json.treatment.title}" (${
-          json.treatment.isCompleted ? 'Completed' : 'Pending'
-        }) — synced with Farmer portal.`
+        `${json.treatment.title} (${
+          json.treatment.isCompleted ? '✓' : 'Pending'
+        })`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update task.');
@@ -71,15 +73,11 @@ export default function DoctorVisitsPage() {
       <div className="space-y-6">
         <div className="border-b border-[#D6D3D1] pb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-            Field Schedule &amp; Rx Tracker
+            {t.nav.vetCommand}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
-            Prescriptions &amp; Visits
+            {t.doctor.visitsTitle}
           </h1>
-          <p className="text-xs text-stone-600 mt-1">
-            Today&apos;s scheduled farm visits and prescribed treatment doses
-            synced live with the Farmer&apos;s /vet screen.
-          </p>
         </div>
 
         {banner && (
@@ -102,16 +100,16 @@ export default function DoctorVisitsPage() {
           <section className="bg-white border border-[#D6D3D1] rounded-md overflow-hidden">
             <div className="px-4 py-3 border-b border-[#D6D3D1] bg-[#EAE8E1]/50 flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Today&apos;s Scheduled Farm Visits
+                {t.doctor.kpiScheduledVisits}
               </h2>
               <span className="text-xs font-semibold text-[#1C1917] tabular-nums">
-                {cases.length} Cases
+                {cases.length}
               </span>
             </div>
 
             {loading ? (
               <div className="p-4 text-xs text-stone-500">
-                Loading farm visits...
+                {t.common.loading}
               </div>
             ) : (
               <div className="divide-y divide-[#D6D3D1]">
@@ -128,7 +126,7 @@ export default function DoctorVisitsPage() {
                         </p>
                       </div>
                       <span className="shrink-0 rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-2 py-0.5 text-[11px] font-semibold text-[#1C1917] tabular-nums">
-                        {c.visitTime || 'Pending Time'}
+                        {c.visitTime || 'Pending'}
                       </span>
                     </div>
 
@@ -140,13 +138,13 @@ export default function DoctorVisitsPage() {
 
                     <div className="flex items-center justify-between pt-1 text-xs">
                       <span className="text-stone-500 font-medium">
-                        Status: {c.visitStatus}
+                        {c.visitStatus}
                       </span>
                       <Link
                         href={`/doctor/cases/${c.id}`}
                         className="font-semibold text-[#166534] hover:underline"
                       >
-                        Edit Rx / Visit →
+                        {t.doctor.reviewBtn}
                       </Link>
                     </div>
                   </div>
@@ -159,17 +157,17 @@ export default function DoctorVisitsPage() {
           <section className="bg-white border border-[#D6D3D1] rounded-md overflow-hidden">
             <div className="px-4 py-3 border-b border-[#D6D3D1] bg-[#EAE8E1]/50 flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Prescribed Treatment Tracker (Synced)
+                {t.vet.checklistTitle}
               </h2>
               <span className="text-xs font-semibold text-[#1C1917] tabular-nums">
-                {treatments.filter((t) => t.isCompleted).length}/
-                {treatments.length} Done
+                {treatments.filter((item) => item.isCompleted).length}/
+                {treatments.length}
               </span>
             </div>
 
             {loading ? (
               <div className="p-4 text-xs text-stone-500">
-                Loading treatment tasks...
+                {t.common.loading}
               </div>
             ) : (
               <div className="divide-y divide-[#D6D3D1]">
@@ -199,7 +197,7 @@ export default function DoctorVisitsPage() {
                         Tag #{task.tagNumber} • {task.title}
                       </p>
                       <p className="text-[11px] text-stone-600 mt-0.5">
-                        {task.taskType} • Priority: {task.priority}
+                        {task.taskType} • {task.priority}
                       </p>
                       {task.notes && (
                         <p className="text-[11px] text-stone-500 mt-1">

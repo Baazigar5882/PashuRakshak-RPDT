@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import DoctorShell from '@/components/DoctorShell';
 import SafeImage from '@/components/SafeImage';
+import { useLanguage } from '@/components/LanguageContext';
 import type { Animal, AnimalStatus, FarmProfile, HealthScan } from '@/lib/mockStore';
 
 interface DoctorCasesResponse {
@@ -30,6 +31,7 @@ function getStatusBadge(status: AnimalStatus): string {
 }
 
 export default function DoctorFarmsPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<DoctorCasesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -68,14 +70,11 @@ export default function DoctorFarmsPage() {
       <div className="space-y-6">
         <div className="border-b border-[#D6D3D1] pb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-            Cluster Farm Directory
+            {t.nav.vetCommand}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917] mt-0.5">
-            Farms &amp; Herds
+            {t.doctor.farmsTitle}
           </h1>
-          <p className="text-xs text-stone-600 mt-1">
-            Live herd telemetry across registered dairy farms in Kengeri Rural.
-          </p>
         </div>
 
         {/* Registered Farm Overview Card */}
@@ -88,15 +87,15 @@ export default function DoctorFarmsPage() {
               </h2>
             </div>
             <p className="text-xs text-stone-600 mt-1">
-              {data?.farmProfile.village ?? 'Kengeri Rural, Bengaluru'} • Owner:
-              Ramesh (+91 98450 12345)
+              {data?.farmProfile.village ?? 'Kengeri Rural, Bengaluru'} •
+              +91 98450 12345
             </p>
           </div>
 
           <div className="flex items-center gap-3 text-xs tabular-nums">
             <div className="rounded-md border border-[#D6D3D1] bg-[#F4F4F0] px-3 py-2 text-center">
               <p className="text-[10px] font-semibold uppercase text-stone-500">
-                Total
+                {t.herd.filterAll}
               </p>
               <p className="text-base font-bold text-[#1C1917]">
                 {data?.herdSummary.total ?? 6}
@@ -104,7 +103,7 @@ export default function DoctorFarmsPage() {
             </div>
             <div className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-center">
               <p className="text-[10px] font-semibold uppercase text-[#166534]">
-                Healthy
+                {t.dashboard.healthy}
               </p>
               <p className="text-base font-bold text-[#166534]">
                 {data?.herdSummary.healthy ?? 0}
@@ -112,7 +111,7 @@ export default function DoctorFarmsPage() {
             </div>
             <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-center">
               <p className="text-[10px] font-semibold uppercase text-[#B45309]">
-                At Risk
+                {t.dashboard.atRisk}
               </p>
               <p className="text-base font-bold text-[#B45309]">
                 {data?.herdSummary.atRisk ?? 0}
@@ -120,7 +119,7 @@ export default function DoctorFarmsPage() {
             </div>
             <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-center">
               <p className="text-[10px] font-semibold uppercase text-[#991B1B]">
-                Isolated
+                {t.dashboard.isolated}
               </p>
               <p className="text-base font-bold text-[#991B1B]">
                 {data?.herdSummary.isolated ?? 0}
@@ -138,20 +137,20 @@ export default function DoctorFarmsPage() {
         {/* Live Herd Table */}
         {loading ? (
           <div className="bg-white border border-[#D6D3D1] rounded-md p-4 text-xs text-stone-500">
-            Loading herd records...
+            {t.common.loading}
           </div>
         ) : (
           <div className="bg-white border border-[#D6D3D1] rounded-md overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#D6D3D1] bg-[#EAE8E1]/60 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  <th className="py-3 px-4">Animal</th>
-                  <th className="py-3 px-4">Breed</th>
-                  <th className="py-3 px-4">Stall</th>
-                  <th className="py-3 px-4">Temp (°F)</th>
-                  <th className="py-3 px-4">Activity</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Active Case</th>
+                  <th className="py-3 px-4">{t.herd.colAnimal}</th>
+                  <th className="py-3 px-4">{t.herd.colSpecies}</th>
+                  <th className="py-3 px-4">{t.herd.colStall}</th>
+                  <th className="py-3 px-4">{t.scan.bodyTemp}</th>
+                  <th className="py-3 px-4">{t.herd.colActivity}</th>
+                  <th className="py-3 px-4">{t.herd.colStatus}</th>
+                  <th className="py-3 px-4 text-right">{t.herd.colAction}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D6D3D1] text-xs">
@@ -216,10 +215,10 @@ export default function DoctorFarmsPage() {
                             href={`/doctor/cases/${activeCase.id}`}
                             className="inline-block rounded-md bg-[#166534] hover:bg-[#14532D] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
                           >
-                            Open Case →
+                            {t.doctor.reviewBtn}
                           </Link>
                         ) : (
-                          <span className="text-stone-400">No active case</span>
+                          <span className="text-stone-400">—</span>
                         )}
                       </td>
                     </tr>
